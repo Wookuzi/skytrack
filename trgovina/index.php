@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 
 $series = db()->query(
     'SELECT c.id, c.name, COUNT(p.id) AS total, MIN(p.price) AS from_price,
-            (SELECT p2.image FROM products p2 WHERE p2.category_id = c.id AND p2.image IS NOT NULL ORDER BY p2.id LIMIT 1) AS image
+            MIN(p.id) AS first_id
        FROM categories c LEFT JOIN products p ON p.category_id = c.id
       GROUP BY c.id, c.name
       ORDER BY c.id'
@@ -98,7 +98,7 @@ require __DIR__ . '/includes/header.php';
         <div class="series-grid">
             <?php foreach ($series as $s): ?>
                 <a class="series-card" href="<?= e(url('izdelki.php?kategorija=' . $s['id'])) ?>">
-                    <img src="<?= e(product_image($s['image'])) ?>" alt="" loading="lazy">
+                    <img src="<?= e(product_image(null, $s['first_id'])) ?>" data-photo-id="<?= (int) $s['first_id'] ?>" alt="" loading="lazy">
                     <span class="series-shade"></span>
                     <span class="series-body">
                         <span class="code"><?= (int) $s['total'] ?> modelov · od <?= price($s['from_price']) ?></span>
@@ -123,7 +123,7 @@ require __DIR__ . '/includes/header.php';
             <?php foreach ($featured as $p): ?>
                 <article class="show-card">
                     <a class="show-img" href="<?= e(url('izdelek.php?id=' . $p['id'])) ?>" tabindex="-1" aria-hidden="true">
-                        <img src="<?= e(product_image($p['image'])) ?>" alt="" loading="lazy">
+                        <img src="<?= e(product_image($p['image'], $p['id'])) ?>" data-photo-id="<?= (int) $p['id'] ?>" alt="" loading="lazy">
                     </a>
                     <div class="show-body">
                         <span class="code"><?= e(product_code($p['id'])) ?> · <?= e($p['scale'] ?? '') ?> · <?= e($p['brand'] ?? '') ?></span>

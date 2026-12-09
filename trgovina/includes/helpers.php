@@ -19,7 +19,7 @@ function base_url(): string
     static $base = null;
     if ($base === null) {
         $dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
-        if (basename($dir) === 'admin') {
+        if (in_array(basename($dir), ['admin', 'api', 'tools'], true)) {
             $dir = dirname($dir);
         }
         $base = rtrim(str_replace('\\', '/', $dir), '/');
@@ -124,13 +124,49 @@ const ORDER_STATUS_CLASS = [
     'preklicano' => 'status-bad',
 ];
 
-/** Pot do slike izdelka ali nadomestne slike. */
-function product_image(?string $file): string
+/**
+ * Ime datoteke s fotografijo izdelka v uploads/ ali null.
+ * Če stolpec image ni nastavljen (npr. po ponovnem uvozu baze), poišče
+ * fotografijo z Wikimedie po ID-ju izdelka: uploads/wiki_<id>.jpg.
+ */
+function product_image_file(?string $file, int|string|null $id = null): ?string
 {
-    if ($file && is_file(__DIR__ . '/../uploads/' . $file)) {
-        return url('uploads/' . rawurlencode($file));
+    $dir = __DIR__ . '/../uploads/';
+    if ($file && is_file($dir . $file)) {
+        return $file;
     }
-    return url('assets/img/no-image.svg');
+    if ($id !== null) {
+        foreach (['jpg', 'png', 'webp'] as $ext) {
+            if (is_file($dir . 'wiki_' . (int) $id . '.' . $ext)) {
+                return 'wiki_' . (int) $id . '.' . $ext;
+            }
+        }
+    }
+    return null;
+}
+
+/** Pot do slike izdelka ali nadomestne slike. */
+function product_image(?string $file, int|string|null $id = null): string
+{
+    $found = product_image_file($file, $id);
+    return $found ? url('uploads/' . rawurlencode($found)) : url('assets/img/no-image.svg');
+}
+
+/**
+ * Avtor in vir fotografije z Wikimedie: iz baze ali iz datoteke uploads/wiki_<id>.json,
+ * ki jo shrani prenos skupaj s sliko. Vrne [avtor · licenca, povezava] ali [null, null].
+ */
+function product_image_credit(array $p): array
+{
+    if (!empty($p['image_credit'])) {
+        return [$p['image_credit'], $p['image_source'] ?? null];
+    }
+    $meta = __DIR__ . '/../uploads/wiki_' . (int) $p['id'] . '.json';
+    if (product_image_file($p['image'] ?? null, $p['id']) && is_file($meta)) {
+        $data = json_decode((string) file_get_contents($meta), true);
+        return [$data['credit'] ?? null, $data['source'] ?? null];
+    }
+    return [null, null];
 }
 
 /** Dolžina niza v znakih (pravilno za šumnike). */

@@ -5,7 +5,7 @@
 ?>
 <article class="product-card">
     <a class="product-img" href="<?= e(url('izdelek.php?id=' . $p['id'])) ?>" tabindex="-1" aria-hidden="true">
-        <img src="<?= e(product_image($p['image'])) ?>" alt="" loading="lazy" width="600" height="450"<?= $p['image'] ? '' : ' class="placeholder"' ?>>
+        <img src="<?= e(product_image($p['image'], $p['id'])) ?>" data-photo-id="<?= (int) $p['id'] ?>" alt="" loading="lazy" width="600" height="450">
     </a>
     <div class="product-body">
         <div class="product-meta">

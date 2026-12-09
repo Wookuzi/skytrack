@@ -33,12 +33,21 @@
     /* Zemljevid ------------------------------------------------------------ */
     const map = L.map('radar-map', { zoomControl: false, attributionControl: true, worldCopyJump: true });
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 18,
+    // Satelitski posnetek od zgoraj (Esri World Imagery), kot pogled "satelit" v Google Maps.
+    const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19, maxNativeZoom: 18,
         attribution: 'Esri, Maxar, Earthstar Geographics',
     }).addTo(map);
+    let tileErrors = 0;
+    satellite.on('tileerror', () => {
+        if (++tileErrors === 6) {
+            ui.error.textContent = 'Satelitski posnetki se ne naložijo. Preveri internetno povezavo';
+            ui.error.hidden = false;
+        }
+    });
+    satellite.on('tileload', () => { tileErrors = 0; });
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 18, opacity: .7,
+        maxZoom: 19, maxNativeZoom: 18, opacity: .6,
     }).addTo(map);
 
     let rangeCircle = null;
@@ -160,7 +169,7 @@
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Napaka strežnika');
             update(data);
-            ui.error.hidden = true;
+            if (tileErrors < 6) ui.error.hidden = true;
         } catch (err) {
             ui.error.textContent = `${err.message}. Poskusim znova čez 10 s`;
             ui.error.hidden = false;

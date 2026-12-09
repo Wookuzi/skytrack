@@ -12,5 +12,11 @@
         <span>© <?= date('Y') ?> · šolski projekt, nakupi niso pravi</span>
     </div>
 </footer>
+<?php
+// Če kakšnemu modelu manjka fotografija, jo main.js v ozadju prenese z Wikimedie.
+require_once __DIR__ . '/wiki-images.php';
+if (wiki_missing_products()): ?>
+    <div hidden data-photo-sync="<?= e(url('api/slike.php')) ?>"></div>
+<?php endif; ?>
 </body>
 </html>

@@ -8,6 +8,7 @@
 // 5. Samodejna oddaja filtrov in količin (data-autosubmit)
 // 6. Gumba + in − za količino
 // 7. Predogled slike pred nalaganjem in števec znakov
+// 8. Samodejni prenos manjkajočih fotografij z Wikimedie (api/slike.php)
 //
 // Pomembno: to je samo udobje za uporabnika. Vsi podatki se ponovno preverijo
 // v PHP na strežniku, ker lahko kdo JavaScript izklopi ali pošlje zahtevo mimo obrazca.
@@ -22,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initQuantityButtons();
     initImagePreview();
     initCounters();
+    initPhotoSync();
 });
 
 /* 1. Mobilni meni ---------------------------------------------------------- */
@@ -196,4 +198,25 @@ function initCounters() {
         ta.addEventListener('input', update);
         update();
     });
+}
+
+/* 8. Fotografije z Wikimedie ------------------------------------------------- */
+// Strežnik ob vsakem klicu prenese eno manjkajočo fotografijo. Ko je slika
+// prenesena, jo zamenjamo na strani, brez ponovnega nalaganja.
+async function initPhotoSync() {
+    const marker = document.querySelector('[data-photo-sync]');
+    if (!marker) return;
+    for (let i = 0; i < 40; i++) {
+        let data;
+        try {
+            const res = await fetch(marker.dataset.photoSync, { method: 'POST' });
+            data = await res.json();
+        } catch {
+            return;
+        }
+        if (data.done) {
+            document.querySelectorAll(`img[data-photo-id="${data.done.id}"]`).forEach((img) => { img.src = data.done.src; });
+        }
+        if (!data.remaining || data.paused || data.busy) return;
+    }
 }

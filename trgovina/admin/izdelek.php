@@ -228,7 +228,7 @@ require __DIR__ . '/../includes/header.php';
             <label class="field <?= isset($errors['image']) ? 'has-error' : '' ?>">
                 <span>Slika</span>
                 <div class="image-preview">
-                    <img src="<?= e(product_image($product['image'])) ?>" alt="Predogled slike" data-preview>
+                    <img src="<?= e(product_image($product['image'], $isEdit ? $id : null)) ?>" alt="Predogled slike" data-preview>
                 </div>
                 <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" data-image-input
                        <?= $isEdit ? '' : 'required' ?> data-error="Izberi sliko izdelka">

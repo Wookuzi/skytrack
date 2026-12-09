@@ -48,14 +48,15 @@ require __DIR__ . '/includes/header.php';
 
 <article class="product-detail">
     <figure class="detail-img">
-        <img src="<?= e(product_image($product['image'])) ?>" alt="Pravo letalo <?= e($product['name']) ?>" width="600" height="450">
-        <?php if ($product['image_credit']): ?>
+        <img src="<?= e(product_image($product['image'], $product['id'])) ?>" data-photo-id="<?= (int) $product['id'] ?>" alt="Pravo letalo <?= e($product['name']) ?>" width="600" height="450">
+        <?php [$credit, $creditUrl] = product_image_credit($product); ?>
+        <?php if ($credit): ?>
             <figcaption class="credit">
                 Fotografija pravega letala:
-                <?php if ($product['image_source']): ?>
-                    <a href="<?= e($product['image_source']) ?>" target="_blank" rel="noopener"><?= e($product['image_credit']) ?></a>
+                <?php if ($creditUrl): ?>
+                    <a href="<?= e($creditUrl) ?>" target="_blank" rel="noopener"><?= e($credit) ?></a>
                 <?php else: ?>
-                    <?= e($product['image_credit']) ?>
+                    <?= e($credit) ?>
                 <?php endif; ?>
             </figcaption>
         <?php endif; ?>

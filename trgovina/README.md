@@ -16,7 +16,9 @@ Vaja: *Spletna trgovina s PHP in MySQL*. Angular čelni del SkyTrack je v korenu
 
    Namesto povezave lahko mapo `trgovina` tudi prekopiraš v `htdocs` in jo preimenuješ v `skytrack`.
 4. Odpri <http://localhost/skytrack/>.
-5. **Prenesi fotografije letal.** Prijavi se kot administrator in v *Administracija → Izdelki* klikni *Prenesi fotografije*. Trgovina za vsak model poišče glavno prosto fotografijo pravega letala v članku na angleški Wikipediji (stolpec `wiki_title`) in jo shrani v `uploads/`. Avtor in licenca (CC BY, CC BY-SA ali javna last) se izpišeta pod fotografijo na strani izdelka. Enako iz ukazne vrstice: `C:\xampp\php\php.exe tools\prenesi-slike.php`. Potrebna je internetna povezava, PHP pa mora imeti vklopljen `curl` ali `allow_url_fopen` (v XAMPP sta privzeto vklopljena).
+5. **Fotografije letal.** Ob prvem obisku trgovine z internetno povezavo se fotografije pravih letal prenesejo same: `assets/js/main.js` v ozadju kliče `api/slike.php`, ki za vsak model poišče glavno prosto fotografijo članka na angleški Wikipediji (stolpec `wiki_title`), jo shrani v `uploads/wiki_<id>.jpg` in avtorja ter licenco (CC BY, CC BY-SA ali javna last) v `uploads/wiki_<id>.json`. Avtor se izpiše pod fotografijo na strani izdelka. Ročno: gumb *Prenesi fotografije* v *Administracija → Izdelki* ali `C:\xampp\php\php.exe tools\prenesi-slike.php`.
+
+   **Za zagovor brez interneta:** ko so slike prenesene, datoteke `uploads/wiki_*` dodaj v Git (`git add trgovina/uploads && git commit`). Trgovina jih najde po ID-ju izdelka tudi po ponovnem uvozu baze, zato potem internet ni več potreben.
 
 **Radar** (`letala.php`) prikazuje letala v okolici iz javnih virov ADS-B [adsb.lol](https://adsb.lol) in [airplanes.live](https://airplanes.live) prek posrednika `api/letala.php`, na satelitskih posnetkih Esri. Brskalnik vpraša za lokacijo; če je ne dovoliš, se prikaže okolica Ljubljane.
 

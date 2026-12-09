@@ -95,7 +95,43 @@ function wiki_fetch_image(string $title, string $dir, string $baseName): array|s
     $license = trim($ii['extmetadata']['LicenseShortName']['value'] ?? '');
     $credit = implode(' · ', array_filter([mb_substr($artist, 0, 120, 'UTF-8') ?: 'Neznan avtor', $license, 'Wikimedia Commons']));
 
-    return ['file' => $file, 'credit' => $credit, 'source' => $ii['descriptionurl'] ?? null];
+    $result = ['file' => $file, 'credit' => $credit, 'source' => $ii['descriptionurl'] ?? null, 'title' => $title];
+    // Avtor in licenca tudi ob sliki, da ostaneta, če bazo uvoziš znova.
+    file_put_contents($dir . '/' . $baseName . '.json', json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
+    return $result;
+}
+
+/**
+ * Obdela en izdelek z wiki_title. Če je slika že v uploads/ (npr. iz repozitorija),
+ * samo zapiše njeno ime in avtorja v bazo; sicer jo prenese. Vrne true ali razlog.
+ */
+function wiki_process_product(array $row, bool $force = false): bool|string
+{
+    $dir = __DIR__ . '/../uploads';
+    $existing = product_image_file($row['image'], $row['id']);
+    $update = db()->prepare('UPDATE products SET image = ?, image_credit = ?, image_source = ? WHERE id = ?');
+
+    if ($existing && !$force) {
+        $meta = is_file($dir . '/wiki_' . (int) $row['id'] . '.json')
+            ? json_decode((string) file_get_contents($dir . '/wiki_' . (int) $row['id'] . '.json'), true) : [];
+        if ($existing !== $row['image']) {
+            $update->execute([$existing, $meta['credit'] ?? null, $meta['source'] ?? null, $row['id']]);
+        }
+        return true;
+    }
+    $result = wiki_fetch_image($row['wiki_title'], $dir, 'wiki_' . (int) $row['id']);
+    if (is_array($result)) {
+        $update->execute([$result['file'], $result['credit'], $result['source'], $row['id']]);
+        return true;
+    }
+    return $result;
+}
+
+/** Izdelki z wiki_title, ki še nimajo fotografije v uploads/. */
+function wiki_missing_products(): array
+{
+    $rows = db()->query("SELECT id, name, image, wiki_title FROM products WHERE wiki_title IS NOT NULL AND wiki_title <> '' ORDER BY id")->fetchAll();
+    return array_values(array_filter($rows, fn($r) => product_image_file($r['image'], $r['id']) === null || $r['image'] === null));
 }
 
 /**
@@ -105,23 +141,12 @@ function wiki_fetch_image(string $title, string $dir, string $baseName): array|s
 function wiki_refresh_product_images(bool $all = false): array
 {
     @set_time_limit(300);
-    $dir = __DIR__ . '/../uploads';
-    $rows = db()->query("SELECT id, name, image, wiki_title FROM products WHERE wiki_title IS NOT NULL AND wiki_title <> '' ORDER BY id")->fetchAll();
-    $update = db()->prepare('UPDATE products SET image = ?, image_credit = ?, image_source = ? WHERE id = ?');
+    $rows = $all
+        ? db()->query("SELECT id, name, image, wiki_title FROM products WHERE wiki_title IS NOT NULL AND wiki_title <> '' ORDER BY id")->fetchAll()
+        : wiki_missing_products();
     $report = [];
-
     foreach ($rows as $row) {
-        $hasFile = $row['image'] && is_file($dir . '/' . $row['image']);
-        if ($hasFile && !$all) {
-            continue;
-        }
-        $result = wiki_fetch_image($row['wiki_title'], $dir, 'wiki_' . (int) $row['id']);
-        if (is_array($result)) {
-            $update->execute([$result['file'], $result['credit'], $result['source'], $row['id']]);
-            $report[] = [$row['name'], true];
-        } else {
-            $report[] = [$row['name'], $result];
-        }
+        $report[] = [$row['name'], wiki_process_product($row, $all)];
     }
     return $report;
 }

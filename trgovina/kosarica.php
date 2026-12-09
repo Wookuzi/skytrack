@@ -104,7 +104,7 @@ require __DIR__ . '/includes/header.php';
                     <tr>
                         <td data-label="Izdelek">
                             <a class="cart-product" href="<?= e(url('izdelek.php?id=' . $item['id'])) ?>">
-                                <img src="<?= e(product_image($item['image'])) ?>" alt="">
+                                <img src="<?= e(product_image($item['image'], $item['id'])) ?>" data-photo-id="<?= (int) $item['id'] ?>" alt="">
                                 <span><span class="name"><?= e($item['name']) ?></span><span class="code"><?= e(product_code($item['id'])) ?></span></span>
                             </a>
                         </td>
