@@ -5,11 +5,11 @@
 ?>
 <article class="product-card">
     <a class="product-img" href="<?= e(url('izdelek.php?id=' . $p['id'])) ?>" tabindex="-1" aria-hidden="true">
-        <img src="<?= e(product_image($p['image'])) ?>" alt="" loading="lazy" width="600" height="450">
+        <img src="<?= e(product_image($p['image'])) ?>" alt="" loading="lazy" width="600" height="450"<?= $p['image'] ? '' : ' class="placeholder"' ?>>
     </a>
     <div class="product-body">
         <div class="product-meta">
-            <span class="code"><?= e(product_code($p['id'])) ?></span>
+            <span class="code"><?= e(product_code($p['id'])) ?><?= !empty($p['scale']) ? ' · ' . e($p['scale']) : '' ?></span>
             <span class="muted small"><?= e($p['category_name'] ?? 'Brez kategorije') ?></span>
         </div>
         <h3><a href="<?= e(url('izdelek.php?id=' . $p['id'])) ?>"><?= e($p['name']) ?></a></h3>

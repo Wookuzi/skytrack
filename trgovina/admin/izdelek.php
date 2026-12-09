@@ -11,7 +11,7 @@ require_admin();
 $id = (int) ($_GET['id'] ?? 0);
 $isEdit = $id > 0;
 
-$product = ['name' => '', 'brand' => '', 'description' => '', 'price' => '', 'stock' => '0', 'category_id' => '', 'image' => null];
+$product = ['name' => '', 'brand' => '', 'scale' => '', 'wiki_title' => '', 'description' => '', 'price' => '', 'stock' => '0', 'category_id' => '', 'image' => null];
 if ($isEdit) {
     $stmt = db()->prepare('SELECT * FROM products WHERE id = ?');
     $stmt->execute([$id]);
@@ -70,6 +70,8 @@ if (is_post()) {
     $product['price']       = str_replace(',', '.', post_str('price'));
     $product['stock']       = post_str('stock');
     $product['category_id'] = post_str('category_id');
+    $product['scale']       = post_str('scale');
+    $product['wiki_title']  = post_str('wiki_title');
 
     // Strežniška validacija.
     if (str_len($product['name']) < 2 || str_len($product['name']) > 120) {
@@ -87,13 +89,19 @@ if (is_post()) {
     if (!ctype_digit($product['stock']) || (int) $product['stock'] > 1000000) {
         $errors['stock'] = 'Zaloga mora biti celo število 0 ali več';
     }
+    if ($product['scale'] !== '' && !preg_match('/^1:\d{1,4}$/', $product['scale'])) {
+        $errors['scale'] = 'Merilo zapiši kot 1:72, 1:200 ...';
+    }
+    if (str_len($product['wiki_title']) > 120) {
+        $errors['wiki_title'] = 'Naslov članka ima lahko največ 120 znakov';
+    }
     if ($product['category_id'] !== '' && !in_array((int) $product['category_id'], $categoryIds, true)) {
         $errors['category_id'] = 'Izberi obstoječo kategorijo';
     }
 
     $newImage = $errors ? null : handle_upload($errors);
-    if (!$isEdit && !$newImage && !$errors) {
-        $errors['image'] = 'Novemu izdelku dodaj sliko';
+    if (!$isEdit && !$newImage && $product['wiki_title'] === '' && !$errors) {
+        $errors['image'] = 'Dodaj sliko ali vpiši članek na Wikipediji, iz katerega se prenese';
     }
 
     if (!$errors) {
@@ -104,23 +112,29 @@ if (is_post()) {
             $product['description'],
             round((float) $product['price'], 2),
             (int) $product['stock'],
+            $product['scale'] === '' ? null : $product['scale'],
+            $product['wiki_title'] === '' ? null : $product['wiki_title'],
         ];
 
         if ($isEdit) {
             $oldImage = $product['image'];
             $image = $newImage ?? $oldImage;
             db()->prepare(
-                'UPDATE products SET category_id = ?, name = ?, brand = ?, description = ?, price = ?, stock = ?, image = ? WHERE id = ?'
+                'UPDATE products SET category_id = ?, name = ?, brand = ?, description = ?, price = ?, stock = ?, scale = ?, wiki_title = ?, image = ? WHERE id = ?'
             )->execute([...$values, $image, $id]);
+            // Lastna slika nima avtorja z Wikimedie.
+            if ($newImage) {
+                db()->prepare('UPDATE products SET image_credit = NULL, image_source = NULL WHERE id = ?')->execute([$id]);
+            }
 
             // Stara naložena slika ni več potrebna.
-            if ($newImage && $oldImage && str_starts_with($oldImage, 'img_') && is_file(__DIR__ . '/../uploads/' . $oldImage)) {
+            if ($newImage && $oldImage && preg_match('/^(img|wiki)_/', $oldImage) && is_file(__DIR__ . '/../uploads/' . $oldImage)) {
                 unlink(__DIR__ . '/../uploads/' . $oldImage);
             }
             flash('success', 'Izdelek „' . $product['name'] . '“ je posodobljen');
         } else {
             db()->prepare(
-                'INSERT INTO products (category_id, name, brand, description, price, stock, image) VALUES (?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO products (category_id, name, brand, description, price, stock, scale, wiki_title, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
             )->execute([...$values, $newImage]);
             flash('success', 'Izdelek „' . $product['name'] . '“ je dodan');
         }
@@ -167,9 +181,23 @@ require __DIR__ . '/../includes/header.php';
                     <small class="error"><?= e($errors['category_id'] ?? '') ?></small>
                 </label>
                 <label class="field <?= isset($errors['brand']) ? 'has-error' : '' ?>">
-                    <span>Znamka</span>
+                    <span>Proizvajalec modela</span>
                     <input type="text" name="brand" value="<?= e($product['brand']) ?>" maxlength="60">
                     <small class="error"><?= e($errors['brand'] ?? '') ?></small>
+                </label>
+            </div>
+
+            <div class="field-row">
+                <label class="field <?= isset($errors['scale']) ? 'has-error' : '' ?>">
+                    <span>Merilo</span>
+                    <input type="text" name="scale" value="<?= e((string) $product['scale']) ?>" maxlength="10" placeholder="1:72"
+                           pattern="1:\d{1,4}" data-error="Merilo zapiši kot 1:72, 1:200 ...">
+                    <small class="error"><?= e($errors['scale'] ?? '') ?></small>
+                </label>
+                <label class="field <?= isset($errors['wiki_title']) ? 'has-error' : '' ?>">
+                    <span>Članek na angleški Wikipediji</span>
+                    <input type="text" name="wiki_title" value="<?= e((string) $product['wiki_title']) ?>" maxlength="120" placeholder="Airbus A350">
+                    <small class="error"><?= e($errors['wiki_title'] ?? '') ?></small>
                 </label>
             </div>
 

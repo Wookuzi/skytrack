@@ -7,6 +7,24 @@ require_admin();
 // Create in Update sta v admin/izdelek.php.
 // ---------------------------------------------------------------------------
 
+// Prenos fotografij z Wikimedia Commons za izdelke brez slike.
+if (is_post() && post_str('action') === 'wiki_images') {
+    verify_csrf();
+    require_once __DIR__ . '/../includes/wiki-images.php';
+    $report = wiki_refresh_product_images();
+    $ok = count(array_filter($report, fn($r) => $r[1] === true));
+    $failed = array_filter($report, fn($r) => $r[1] !== true);
+    if (!$report) {
+        flash('info', 'Vsi izdelki že imajo fotografije');
+    } else {
+        flash($failed ? 'error' : 'success', 'Prenesenih fotografij: ' . $ok . ' od ' . count($report));
+        foreach ($failed as [$name, $reason]) {
+            flash('error', $name . ': ' . $reason);
+        }
+    }
+    redirect('admin/izdelki.php');
+}
+
 if (is_post() && post_str('action') === 'delete') {
     verify_csrf();
     $id = (int) post_str('id');
@@ -19,7 +37,7 @@ if (is_post() && post_str('action') === 'delete') {
         db()->prepare('DELETE FROM products WHERE id = ?')->execute([$id]);
 
         // Izbriše samo slike, naložene prek administracije (začetne slike ostanejo v repozitoriju).
-        if ($product['image'] && str_starts_with($product['image'], 'img_')) {
+        if ($product['image'] && preg_match('/^(img|wiki)_/', $product['image'])) {
             $file = __DIR__ . '/../uploads/' . basename($product['image']);
             if (is_file($file)) {
                 unlink($file);
@@ -60,7 +78,14 @@ require __DIR__ . '/../includes/header.php';
         <?= icon('search') ?>
         <input type="search" name="q" value="<?= e($q) ?>" placeholder="Išči po imenu ali znamki" aria-label="Iskanje izdelkov">
     </form>
-    <a class="btn btn-primary" href="<?= e(url('admin/izdelek.php')) ?>"><?= icon('plus') ?> Nov izdelek</a>
+    <div class="form-actions">
+        <form method="post" class="inline-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="wiki_images">
+            <button type="submit" class="btn btn-secondary" title="Prenese manjkajoče fotografije z Wikimedia Commons">Prenesi fotografije</button>
+        </form>
+        <a class="btn btn-primary" href="<?= e(url('admin/izdelek.php')) ?>"><?= icon('plus') ?> Nov izdelek</a>
+    </div>
 </div>
 
 <div class="card table-card">

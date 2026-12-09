@@ -2,9 +2,10 @@
 
 <footer class="site-footer">
     <div class="container footer-inner">
-        <span>SkyTrack Shop · oprema za ljubitelje letalstva</span>
+        <span>SkyTrack Shop · modeli letal v merilu</span>
         <nav class="footer-links" aria-label="Noga">
-            <a href="<?= e(url('izdelki.php')) ?>">Izdelki</a>
+            <a href="<?= e(url('izdelki.php')) ?>">Modeli</a>
+            <a href="<?= e(url('letala.php')) ?>">Radar</a>
             <a href="<?= e(url('o-nas.php')) ?>">O trgovini</a>
             <a href="<?= e(url('kosarica.php')) ?>">Košarica</a>
         </nav>

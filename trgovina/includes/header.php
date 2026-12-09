@@ -2,6 +2,9 @@
 // Glava vsake strani. Pred vključitvijo lahko stran nastavi $pageTitle in $activeNav.
 $pageTitle = $pageTitle ?? 'SkyTrack Shop';
 $activeNav = $activeNav ?? '';
+$extraHead = $extraHead ?? '';   // dodatni <link>/<script> samo za to stran
+$bodyClass = $bodyClass ?? '';
+$mainClass = $mainClass ?? 'container page';
 $user = current_user();
 
 /** Razred za aktivno povezavo v navigaciji. */
@@ -18,8 +21,9 @@ $navClass = fn(string $key): string => $key === $activeNav ? 'nav-link active' :
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>">
     <script src="<?= e(url('assets/js/main.js')) ?>" defer></script>
+    <?= $extraHead ?>
 </head>
-<body>
+<body<?= $bodyClass ? ' class="' . e($bodyClass) . '"' : '' ?>>
 <header class="site-header">
     <div class="container header-inner">
         <a class="logo" href="<?= e(url('index.php')) ?>">
@@ -33,7 +37,8 @@ $navClass = fn(string $key): string => $key === $activeNav ? 'nav-link active' :
 
         <nav id="main-nav" class="main-nav" aria-label="Glavna navigacija">
             <a class="<?= $navClass('home') ?>" href="<?= e(url('index.php')) ?>">Domov</a>
-            <a class="<?= $navClass('products') ?>" href="<?= e(url('izdelki.php')) ?>">Izdelki</a>
+            <a class="<?= $navClass('products') ?>" href="<?= e(url('izdelki.php')) ?>">Modeli</a>
+            <a class="<?= $navClass('radar') ?>" href="<?= e(url('letala.php')) ?>">Radar</a>
             <a class="<?= $navClass('about') ?>" href="<?= e(url('o-nas.php')) ?>">O trgovini</a>
 
             <?php if ($user): ?>
@@ -64,9 +69,9 @@ $navClass = fn(string $key): string => $key === $activeNav ? 'nav-link active' :
     </div>
 </header>
 
-<main class="container page">
+<main class="<?= e($mainClass) ?>">
 <?php $flashes = take_flashes(); if ($flashes): ?>
-    <div class="flashes">
+    <div class="flashes<?= str_contains($mainClass, 'container') ? '' : ' container flashes-floating' ?>">
         <?php foreach ($flashes as $f): ?>
             <div class="alert alert-<?= e($f['type']) ?>" role="status"><?= e($f['message']) ?></div>
         <?php endforeach; ?>

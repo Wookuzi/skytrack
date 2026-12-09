@@ -508,3 +508,72 @@ input[type="file"]::file-selector-button {
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
+/* ---------- Fotografije z Wikimedie ---------- */
+.detail-img { margin: 0; }
+.credit { padding: 8px 12px; font-size: 12px; line-height: 16px; color: var(--muted); border-top: 1px solid var(--hairline); }
+.credit a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--hairline-strong); text-underline-offset: 2px; }
+
+/* ---------- Letala v bližini ---------- */
+.radar-main { flex: 1; display: flex; }
+.radar-main > .flashes { position: absolute; z-index: 20; left: 50%; transform: translateX(-50%); top: 72px; }
+.radar-layout { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: calc(100vh - 61px); }
+.radar-map { background: var(--bg-deep); min-height: 480px; }
+.radar-panel {
+    display: flex; flex-direction: column; gap: 16px; padding: 24px;
+    background: var(--bg-deep); border-left: 1px solid var(--hairline);
+    max-height: calc(100vh - 61px); overflow-y: auto; position: sticky; top: 61px;
+}
+.radar-panel > * { flex: none; }
+.radar-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.radar-head h1 { font-size: 22px; line-height: 28px; }
+.radar-range select { width: auto; min-height: 32px; padding: 4px 8px; font: 400 13px/20px var(--mono); }
+.radar-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: var(--r-control); overflow: hidden; }
+.radar-stats > div { display: grid; gap: 4px; padding: 12px; background: var(--surface); }
+.radar-stats .stat-value { font-size: 18px; }
+.radar-detail { display: grid; gap: 16px; padding: 16px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--hairline-strong); }
+.radar-detail-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.radar-detail-head h2 { font: 500 22px/28px var(--mono); }
+.radar-detail .btn-icon { font-size: 18px; }
+.radar-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; }
+.radar-facts div { display: grid; gap: 2px; }
+.radar-facts dt { font-size: 12px; color: var(--muted); }
+.radar-facts dd { margin: 0; font: 400 14px/20px var(--mono); }
+.radar-list-head { display: flex; justify-content: space-between; align-items: baseline; }
+.radar-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.radar-item {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 10px 8px; border: 0; border-bottom: 1px solid var(--hairline); background: none;
+    color: var(--text); font: inherit; text-align: left; cursor: pointer; border-radius: 0;
+    transition: background-color var(--fast) var(--ease);
+}
+.radar-item:hover { background: var(--surface); }
+.radar-item.is-selected { background: var(--raised); }
+.radar-item-main, .radar-item-data { display: grid; gap: 2px; }
+.radar-item-data { text-align: right; font: 400 13px/18px var(--mono); }
+.radar-call { font: 500 14px/20px var(--mono); }
+.radar-attribution { margin-top: auto; font-size: 12px; line-height: 18px; }
+
+/* Oznake letal na zemljevidu */
+.plane-marker { background: none; border: 0; }
+.plane-marker svg { width: 28px; height: 28px; fill: #ededed; stroke: #0f0f10; stroke-width: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); transition: transform 600ms var(--ease); }
+.plane-marker.is-ground svg { fill: #85858b; }
+.plane-marker.is-military svg { fill: #e0a44a; }
+.plane-marker.is-selected svg { fill: var(--accent); }
+.plane-label {
+    position: absolute; left: 26px; top: 4px; white-space: nowrap;
+    font: 500 11px/16px var(--mono); color: #ededed; padding: 0 4px; border-radius: 4px;
+    background: rgba(15, 15, 16, .72); pointer-events: none;
+}
+.plane-marker.is-selected .plane-label { color: var(--on-accent); background: var(--accent); }
+.range-ring { stroke: var(--accent); stroke-opacity: .5; stroke-width: 1; stroke-dasharray: 4 6; fill: var(--accent); fill-opacity: .03; }
+.home-dot { stroke: #0f0f10; stroke-width: 2; fill: var(--accent); fill-opacity: 1; }
+.radar-map.leaflet-container { background: #0b0c0d; font-family: var(--font); }
+.leaflet-control-attribution { background: rgba(15, 15, 16, .7) !important; color: var(--muted) !important; }
+.leaflet-control-attribution a { color: var(--text-2) !important; }
+.leaflet-bar a { background: var(--surface) !important; color: var(--text) !important; border-color: var(--hairline-strong) !important; }
+
+@media (max-width: 960px) {
+    .radar-layout { grid-template-columns: 1fr; grid-template-rows: 60vh auto; }
+    .radar-panel { position: static; max-height: none; border-left: 0; border-top: 1px solid var(--hairline); }
+}
