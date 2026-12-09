@@ -1,0 +1,5 @@
+# Nastavitve ni mogoče odpreti iz brskalnika.
+<Files "config.php">
+    Require all denied
+</Files>
+Options -Indexes

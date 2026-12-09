@@ -1,0 +1,7 @@
+# V mapi s slikami se PHP nikoli ne izvaja.
+<FilesMatch "\.(php|phtml|phar)$">
+    Require all denied
+</FilesMatch>
+<IfModule php_module>
+    php_flag engine off
+</IfModule>

@@ -1,0 +1,405 @@
+/* ---------------------------------------------------------------------------
+   SkyTrack Shop – skupni slogi
+   Enak slog kot Angular aplikacija SkyTrack: temna nadzorna plošča, oglje-sive
+   kartice s tanko obrobo in en limetin poudarek. Vse barve so spremenljivke spodaj.
+   Razmiki: lestvica 4 / 8 / 16 / 24 / 32 px.
+--------------------------------------------------------------------------- */
+
+:root {
+    --bg: #0b0b0d;
+    --surface: #111113;
+    --surface-2: #151518;
+    --surface-3: #1c1c20;
+    --border: #26262c;
+    --border-strong: #45454e;
+    --text: #f3f3f5;
+    --muted: #9b9ba6;
+    --accent: #d4f36a;
+    --on-accent: #162000;
+    --accent-soft: #2b3412;
+    --green: #6ee7a0;
+    --orange: #ffb35c;
+    --red: #ff6b6b;
+    --blue: #7cc4ff;
+    --radius: 20px;
+    --radius-sm: 12px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 Inter, Roboto, system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
+h1 { font-size: clamp(26px, 4vw, 34px); letter-spacing: -.02em; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; }
+p { margin: 0 0 16px; }
+
+.container { width: min(1200px, 100% - 32px); margin-inline: auto; }
+.page { flex: 1; padding-block: 32px 48px; display: grid; gap: 32px; align-content: start; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+.accent { color: var(--accent); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.link { color: var(--accent); font-weight: 500; }
+.link:hover { text-decoration: underline; }
+.eyebrow { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+.icon { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; vertical-align: -0.2em; }
+
+/* ---------- Glava in navigacija ---------- */
+
+.site-header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(11, 11, 13, .9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+}
+.header-inner { display: flex; align-items: center; gap: 24px; min-height: 64px; }
+
+.logo { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; white-space: nowrap; }
+.logo strong { color: var(--accent); }
+.logo-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: var(--accent); color: var(--on-accent);
+}
+.logo-mark .icon { transform: rotate(45deg); }
+.logo-sm { font-size: 15px; margin-bottom: 8px; }
+
+.main-nav { flex: 1; display: flex; align-items: center; gap: 4px; }
+.nav-spacer { flex: 1; }
+.nav-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; color: var(--muted); font-weight: 500;
+    transition: background .15s, color .15s;
+}
+.nav-link:hover { color: var(--text); background: var(--surface-3); }
+.nav-link.active { color: var(--text); background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border); }
+.nav-admin { color: var(--accent); }
+.nav-user { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); padding: 0 8px; font-size: 14px; }
+.badge {
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+    background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700;
+    display: inline-grid; place-items: center;
+}
+.nav-toggle { display: none; margin-left: auto; background: none; border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 8px; cursor: pointer; }
+.nav-toggle .icon { width: 22px; height: 22px; }
+.inline-form { display: inline-flex; margin: 0; }
+
+/* ---------- Gumbi ---------- */
+
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 20px; border-radius: 999px; border: 1px solid transparent;
+    font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: transform .1s, background .15s, border-color .15s, opacity .15s;
+}
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible, .nav-link:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: #e2fb86; }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn-ghost:hover { background: var(--surface-3); }
+.btn-sm { padding: 6px 14px; font-size: 14px; }
+.btn-lg { padding: 13px 26px; font-size: 16px; }
+.btn-block { width: 100%; }
+.btn-icon {
+    display: inline-grid; place-items: center; width: 36px; height: 36px;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); cursor: pointer;
+}
+.btn-icon:hover { border-color: var(--border-strong); background: var(--surface-3); }
+.btn-danger:hover { color: var(--red); border-color: var(--red); }
+
+/* ---------- Kartice, oznake, sporočila ---------- */
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+}
+.card.narrow { max-width: 520px; margin-inline: auto; }
+.big-icon {
+    width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 16px;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent);
+}
+.big-icon .icon { width: 28px; height: 28px; }
+.empty { text-align: center; padding: 48px 24px; }
+
+.tag {
+    display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; background: var(--surface-3); color: var(--muted);
+    border: 1px solid var(--border);
+}
+.tag-green { color: var(--green); border-color: rgba(110, 231, 160, .35); background: rgba(110, 231, 160, .08); }
+.tag-orange { color: var(--orange); border-color: rgba(255, 179, 92, .35); background: rgba(255, 179, 92, .08); }
+.tag-red { color: var(--red); border-color: rgba(255, 107, 107, .35); background: rgba(255, 107, 107, .08); }
+.tag-blue { color: var(--blue); border-color: rgba(124, 196, 255, .35); background: rgba(124, 196, 255, .08); }
+
+.alert {
+    padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface-2); margin: 0;
+}
+.alert-success { border-color: rgba(110, 231, 160, .4); color: var(--green); }
+.alert-error { border-color: rgba(255, 107, 107, .4); color: var(--red); }
+.alert-info { border-color: rgba(124, 196, 255, .4); color: var(--blue); }
+.page > .alert + .alert { margin-top: -24px; }
+
+/* ---------- Naslovi razdelkov ---------- */
+
+.page-title p { margin: 0; }
+.section-title { margin-bottom: 16px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.section-head .section-title, .section-head h2 { margin: 0; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- Domača stran ---------- */
+
+.hero {
+    display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center;
+    padding: 40px; border-radius: 28px; border: 1px solid var(--border);
+    background: radial-gradient(circle at 85% 30%, #1e2410 0, transparent 55%), var(--surface);
+}
+.hero h1 { font-size: clamp(30px, 5vw, 48px); margin: 12px 0 16px; }
+.hero-search {
+    display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 6px 6px 6px 18px;
+    border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--muted);
+}
+.hero-search input { flex: 1; border: 0; background: none; color: var(--text); font: inherit; padding: 8px 4px; min-width: 0; }
+.hero-search input:focus { outline: none; }
+.hero-search:focus-within { border-color: var(--accent); }
+.hero-art { display: grid; place-items: center; }
+.radar {
+    position: relative; width: min(280px, 100%); aspect-ratio: 1; border-radius: 50%;
+    border: 1px solid var(--border-strong); display: grid; place-items: center; overflow: hidden;
+    background:
+        radial-gradient(circle, transparent 32%, var(--border) 32.5%, transparent 33%),
+        radial-gradient(circle, transparent 65%, var(--border) 65.5%, transparent 66%),
+        linear-gradient(var(--border), var(--border)) center / 1px 100% no-repeat,
+        linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+}
+.radar .icon { width: 56px; height: 56px; fill: var(--accent); transform: rotate(45deg); position: relative; }
+.sweep {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(212, 243, 106, .35), transparent 25%);
+    animation: sweep 4s linear infinite;
+}
+@keyframes sweep { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sweep { animation: none; } }
+
+.category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.category-tile {
+    display: grid; gap: 4px; padding: 20px; border-radius: var(--radius);
+    background: var(--surface); border: 1px solid var(--border); transition: border-color .15s, transform .15s;
+}
+.category-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+/* ---------- Kartice izdelkov ---------- */
+
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.product-card {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    transition: border-color .15s, transform .15s;
+}
+.product-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.product-img { position: relative; aspect-ratio: 4 / 3; background: var(--surface-2); }
+.product-img img { width: 100%; height: 100%; object-fit: cover; }
+.product-img .tag { position: absolute; top: 12px; left: 12px; backdrop-filter: blur(6px); }
+.product-body { display: flex; flex-direction: column; gap: 4px; padding: 16px; flex: 1; }
+.product-body h3 a:hover { color: var(--accent); }
+.product-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; }
+.price { font-size: 18px; }
+.add-to-cart { margin: 0; }
+
+/* ---------- Seznam izdelkov s filtri ---------- */
+
+.shop-layout { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; }
+.filters { position: sticky; top: 88px; }
+.filters form { display: grid; gap: 16px; }
+
+/* ---------- Obrazci ---------- */
+
+.form { display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; }
+.field > span { font-size: 13px; font-weight: 500; color: var(--muted); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"],
+select, textarea {
+    width: 100%; padding: 11px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+    font: inherit;
+}
+textarea { resize: vertical; }
+input:hover, select:hover, textarea:hover { border-color: #5a5a64; }
+input[type="file"] { color: var(--muted); font: inherit; }
+input[type="file"]::file-selector-button {
+    margin-right: 12px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-strong);
+    background: var(--surface-3); color: var(--text); font: inherit; cursor: pointer;
+}
+.check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; flex-wrap: wrap; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); margin-top: 2px; }
+.check .error { flex-basis: 100%; }
+.error { color: var(--red); font-size: 13px; min-height: 0; }
+.error:empty { display: none; }
+.has-error input, .has-error select, .has-error textarea { border-color: var(--red); }
+.form-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 48px; }
+.password-wrap .btn-icon { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); }
+.strength { height: 4px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+.strength span { display: block; height: 100%; width: 0; background: var(--red); transition: width .2s, background .2s; }
+
+.auth { display: grid; place-items: center; }
+.auth-card { width: min(440px, 100%); }
+.auth-head { text-align: center; }
+
+.counter { text-align: right; }
+
+/* ---------- Podrobnosti izdelka ---------- */
+
+.product-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 0; overflow: hidden; }
+.detail-img { background: var(--surface-2); }
+.detail-img img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; }
+.detail-info { padding: 32px 32px 32px 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.detail-price { font-size: 32px; font-weight: 700; color: var(--accent); margin: 8px 0; }
+.description { color: #cfcfd6; margin-top: 12px; }
+.buy-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 0; }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; }
+.qty input { width: 56px; text-align: center; border: 0; border-radius: 0; background: transparent; padding: 10px 0; -moz-appearance: textfield; }
+.qty input::-webkit-inner-spin-button, .qty input::-webkit-outer-spin-button { -webkit-appearance: none; }
+.qty-btn { width: 40px; height: 44px; border: 0; background: transparent; color: var(--text); font-size: 20px; cursor: pointer; }
+.qty-btn:hover { background: var(--surface-3); }
+
+/* ---------- Košarica, tabele, povzetek ---------- */
+
+.cart-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+.table-card { padding: 0; overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table th { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: var(--surface-2); }
+.table .num { text-align: right; }
+.table select { width: auto; padding: 6px 10px; }
+.actions { white-space: nowrap; }
+.actions form { display: inline-flex; margin: 0; }
+.cart-product { display: flex; align-items: center; gap: 12px; }
+.cart-product img { width: 64px; height: 48px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+.cart-product:hover span:first-of-type { color: var(--accent); }
+.qty-form { display: inline-flex; gap: 8px; margin: 0; }
+.qty-input { width: 80px !important; text-align: center; padding: 8px !important; }
+
+.summary { display: grid; gap: 12px; position: sticky; top: 88px; }
+.summary form { margin: 0; }
+.summary-row { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); }
+.summary-row.total { color: var(--text); font-size: 18px; font-weight: 700; padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* ---------- Naročila ---------- */
+
+.order-list { display: grid; gap: 16px; }
+.order { display: grid; gap: 12px; }
+.order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.order-head h2 { margin: 0; }
+.order-items, .simple-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.order-items li, .simple-list li { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.simple-list li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.simple-list li:last-child { border-bottom: 0; }
+
+/* ---------- Statistika, informacije ---------- */
+
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.stat { display: grid; gap: 4px; }
+.stat strong { font-size: 28px; color: var(--accent); }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.info-grid.two { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.info-grid h2 { display: flex; align-items: center; gap: 8px; }
+.info-grid h2 .icon { color: var(--accent); }
+
+/* ---------- Administracija ---------- */
+
+.admin-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); width: fit-content; max-width: 100%; overflow-x: auto; }
+.admin-tabs a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.admin-tabs a:hover { color: var(--text); }
+.admin-tabs a.active { background: var(--accent); color: var(--on-accent); }
+.toolbar { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.toolbar-search { display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); flex: 1; max-width: 420px; }
+.toolbar-search input { border: 0; background: none; padding: 11px 0; }
+.toolbar-search input:focus-visible { outline: none; }
+.toolbar-search:focus-within { border-color: var(--accent); }
+.form-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
+.image-preview { aspect-ratio: 4 / 3; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); }
+.image-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Noga ---------- */
+
+.site-footer { border-top: 1px solid var(--border); background: var(--surface); padding-block: 32px; }
+.footer-inner { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.footer-inner p { margin: 0; }
+.footer-links { display: flex; gap: 20px; color: var(--muted); }
+.footer-links a:hover { color: var(--text); }
+
+/* ---------- Odzivnost ---------- */
+
+@media (max-width: 1080px) {
+    .nav-toggle { display: inline-grid; }
+    .main-nav {
+        display: none; position: absolute; top: 64px; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 4px; padding: 16px;
+        background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .main-nav.open { display: flex; }
+    .nav-spacer { display: none; }
+    .nav-user { padding: 8px 14px; }
+    .main-nav .btn, .main-nav .inline-form, .main-nav .inline-form .btn { width: 100%; }
+}
+
+@media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding: 28px; }
+    .hero-art { display: none; }
+    .shop-layout, .cart-layout, .form-grid { grid-template-columns: 1fr; }
+    .filters, .summary { position: static; }
+    .product-detail { grid-template-columns: 1fr; gap: 0; }
+    .detail-info { padding: 24px; }
+}
+
+@media (max-width: 640px) {
+    .page { padding-block: 20px 32px; gap: 24px; }
+    .card { padding: 18px; }
+    .product-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .product-foot { flex-direction: column; align-items: stretch; }
+    .product-foot .btn { width: 100%; }
+    .field-row { grid-template-columns: 1fr; }
+    .hero-search { flex-wrap: wrap; border-radius: var(--radius); padding: 12px; }
+    .hero-search .btn { width: 100%; }
+
+    /* Tabele se na telefonu prikažejo kot kartice: vsaka celica z oznako. */
+    .table thead { display: none; }
+    .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+    .table tr { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .table td { border: 0; padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+    .table td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 13px; text-align: left; }
+    .table td.num { text-align: right; justify-content: space-between; }
+    .table td:not([data-label]) { justify-content: flex-end; }
+}

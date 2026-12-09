@@ -6,6 +6,8 @@ Projektna naloga *Načrtovanje spletne aplikacije in izdelava komponentno zasnov
 
 Repozitorij: <https://github.com/Wookuzi/skytrack>
 
+> **Nadgradnja: SkyTrack Shop (PHP + MySQL).** V mapi [`trgovina/`](trgovina/) je spletna trgovina z opremo za letalske navdušence, izdelana pri vaji *Spletna trgovina s PHP in MySQL* (XAMPP): registracija in prijava, vlogi uporabnik/administrator, CRUD izdelkov, iskanje in filtri, košarica in naročila. Navodila za zagon, ER-model in opis rešitve so v [`trgovina/README.md`](trgovina/README.md).
+
 ## Hiter začetek
 
 Potrebuješ Node.js 24 LTS (ali drugo različico, ki jo podpira Angular CLI 22: `^22.22.3`, `^24.15.0` ali `>=26`).
