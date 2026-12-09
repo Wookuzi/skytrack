@@ -37,34 +37,34 @@ if ($product['category_id']) {
 
 $inCart = cart_raw()[$product['id']] ?? 0;
 $stock = (int) $product['stock'];
+[$stockClass, $stockLabel] = stock_status($stock);
 
 $pageTitle = $product['name'];
 $activeNav = 'products';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<a class="link back-link" href="<?= e(url('izdelki.php')) ?>"><?= icon('back') ?> Nazaj na izdelke</a>
+<a class="link back-link" href="<?= e(url('izdelki.php')) ?>"><?= icon('back') ?> Izdelki</a>
 
-<article class="product-detail card">
+<article class="product-detail">
     <div class="detail-img">
-        <img src="<?= e(product_image($product['image'])) ?>" alt="<?= e($product['name']) ?>">
+        <img src="<?= e(product_image($product['image'])) ?>" alt="<?= e($product['name']) ?>" width="600" height="450">
     </div>
     <div class="detail-info">
-        <span class="eyebrow"><?= e($product['category_name'] ?? 'Brez kategorije') ?></span>
-        <h1><?= e($product['name']) ?></h1>
-        <?php if ($product['brand']): ?>
-            <p class="muted">Znamka: <strong><?= e($product['brand']) ?></strong></p>
-        <?php endif; ?>
+        <div class="detail-head">
+            <span class="code"><?= e(product_code($product['id'])) ?> · <?= e($product['category_name'] ?? 'Brez kategorije') ?></span>
+            <h1><?= e($product['name']) ?></h1>
+        </div>
 
         <p class="detail-price"><?= price($product['price']) ?></p>
 
-        <?php if ($stock === 0): ?>
-            <span class="tag tag-red">Ni na zalogi</span>
-        <?php elseif ($stock <= 5): ?>
-            <span class="tag tag-orange">Na zalogi še <?= $stock ?> kos.</span>
-        <?php else: ?>
-            <span class="tag tag-green">Na zalogi</span>
-        <?php endif; ?>
+        <div class="detail-facts">
+            <?php if ($product['brand']): ?>
+                <div><span class="muted small">Znamka</span><span><?= e($product['brand']) ?></span></div>
+            <?php endif; ?>
+            <div><span class="muted small">Zaloga</span><span class="status <?= $stockClass ?>"><?= e($stockLabel) ?></span></div>
+            <div><span class="muted small">Dostava</span><span>Brezplačna</span></div>
+        </div>
 
         <p class="description"><?= nl2br(e($product['description'])) ?></p>
 
@@ -78,7 +78,7 @@ require __DIR__ . '/includes/header.php';
                     <input type="number" name="quantity" value="1" min="1" max="<?= $stock ?>" aria-label="Količina">
                     <button type="button" class="qty-btn" data-step="1" aria-label="Več">+</button>
                 </div>
-                <button type="submit" class="btn btn-primary btn-lg"><?= icon('cart') ?> Dodaj v košarico</button>
+                <button type="submit" class="btn btn-primary btn-lg">Dodaj v košarico</button>
             </form>
             <?php if ($inCart): ?>
                 <p class="muted small">V košarici že imaš <?= (int) $inCart ?> kos.</p>
@@ -88,8 +88,8 @@ require __DIR__ . '/includes/header.php';
 </article>
 
 <?php if ($related): ?>
-    <section>
-        <h2 class="section-title">Podobni izdelki</h2>
+    <section class="section">
+        <h2>Podobni izdelki</h2>
         <div class="product-grid">
             <?php foreach ($related as $p) { require __DIR__ . '/includes/product-card.php'; } ?>
         </div>

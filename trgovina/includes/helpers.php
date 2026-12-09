@@ -97,6 +97,25 @@ function price(float|string $amount): string
     return number_format((float) $amount, 2, ',', '.') . ' €';
 }
 
+/** Koda izdelka v slogu klicnega znaka letala, npr. ST-004 (podpis trgovine). */
+function product_code(int|string $id): string
+{
+    return 'ST-' . str_pad((string) $id, 3, '0', STR_PAD_LEFT);
+}
+
+/** Stanje zaloge kot [razred, besedilo] za oznako s pikico. */
+function stock_status(int|string $stock): array
+{
+    $stock = (int) $stock;
+    if ($stock === 0) {
+        return ['status-bad', 'Ni na zalogi'];
+    }
+    if ($stock <= 5) {
+        return ['status-warn', 'Še ' . $stock . ' kos.'];
+    }
+    return ['status-ok', 'Na zalogi'];
+}
+
 /** Pot do slike izdelka ali nadomestne slike. */
 function product_image(?string $file): string
 {

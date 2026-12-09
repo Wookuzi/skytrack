@@ -23,38 +23,34 @@ require __DIR__ . '/includes/header.php';
 ?>
 
 <section class="hero">
-    <div>
-        <span class="eyebrow">Za letalske navdušence</span>
-        <h1>Vse, kar potrebuješ za <span class="accent">opazovanje neba</span>.</h1>
-        <p class="muted">Modeli letal, sprejemniki ADS-B, daljnogledi in oblačila za spotterje. Izdelki, izbrani za
-            uporabnike aplikacije SkyTrack.</p>
+    <div class="hero-text">
+        <h1>Modeli letal, sprejemniki ADS-B in oprema za spotterje</h1>
+        <p class="hero-sub">Za ljubitelje letalstva, ki spremljajo nebo s SkyTrack: od kovinskih modelov v merilu 1:200
+            do antene za lasten radar</p>
         <form class="hero-search" action="<?= e(url('izdelki.php')) ?>" method="get" role="search">
             <?= icon('search') ?>
-            <input type="search" name="q" placeholder="Išči izdelke, npr. A320 ali antena" aria-label="Iskanje izdelkov">
+            <input type="search" name="q" placeholder="Išči izdelke" aria-label="Iskanje izdelkov">
             <button class="btn btn-primary" type="submit">Išči</button>
         </form>
     </div>
-    <div class="hero-art" aria-hidden="true">
-        <div class="radar"><span class="sweep"></span><?= icon('plane') ?></div>
-    </div>
+    <?php require __DIR__ . '/includes/radar.php'; ?>
 </section>
 
-<section>
-    <h2 class="section-title">Kategorije</h2>
-    <div class="category-grid">
+<section class="section">
+    <h2>Kategorije</h2>
+    <nav class="category-list" aria-label="Kategorije">
         <?php foreach ($categories as $c): ?>
-            <a class="category-tile" href="<?= e(url('izdelki.php?kategorija=' . $c['id'])) ?>">
-                <strong><?= e($c['name']) ?></strong>
-                <span class="muted small"><?= (int) $c['total'] ?> izdelkov</span>
+            <a class="category-link" href="<?= e(url('izdelki.php?kategorija=' . $c['id'])) ?>">
+                <?= e($c['name']) ?> <span class="code"><?= (int) $c['total'] ?></span>
             </a>
         <?php endforeach; ?>
-    </div>
+    </nav>
 </section>
 
-<section>
+<section class="section">
     <div class="section-head">
-        <h2 class="section-title">Novo v trgovini</h2>
-        <a href="<?= e(url('izdelki.php')) ?>" class="link">Vsi izdelki →</a>
+        <h2>Novo v trgovini</h2>
+        <a href="<?= e(url('izdelki.php')) ?>" class="link small">Vsi izdelki</a>
     </div>
     <div class="product-grid">
         <?php foreach ($latest as $p) { require __DIR__ . '/includes/product-card.php'; } ?>
