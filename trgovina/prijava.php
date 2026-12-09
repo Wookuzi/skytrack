@@ -21,7 +21,7 @@ if (is_post()) {
     $password = is_string($password) ? $password : '';
 
     if ($login === '' || $password === '') {
-        $error = 'Vpiši e-pošto (ali uporabniško ime) in geslo.';
+        $error = 'Vpiši e-pošto ali uporabniško ime in geslo';
     } else {
         $stmt = db()->prepare('SELECT * FROM users WHERE email = ? OR username = ? LIMIT 1');
         $stmt->execute([mb_strtolower($login, 'UTF-8'), $login]);
@@ -29,10 +29,10 @@ if (is_post()) {
 
         // Enako sporočilo za napačno ime in napačno geslo: ne izdamo, kateri računi obstajajo.
         if (!$user || !password_verify($password, $user['password_hash'])) {
-            $error = 'Napačna e-pošta ali geslo.';
+            $error = 'Napačna e-pošta ali geslo';
         } else {
             login_user($user);
-            flash('success', 'Pozdravljen, ' . $user['username'] . '!');
+            flash('success', 'Prijavljen si kot ' . $user['username']);
 
             // Vrnitev na stran, ki je zahtevala prijavo (samo poti znotraj te aplikacije).
             $target = $_SESSION['after_login'] ?? '';
@@ -54,9 +54,8 @@ require __DIR__ . '/includes/header.php';
     <form method="post" class="card form auth-card" novalidate data-validate>
         <?= csrf_field() ?>
         <div class="auth-head">
-            <div class="big-icon"><?= icon('login') ?></div>
             <h1>Prijava</h1>
-            <p class="muted">Dobrodošel nazaj.</p>
+            <p class="muted">Za oddajo in pregled naročil</p>
         </div>
 
         <?php if ($error): ?>
@@ -66,7 +65,7 @@ require __DIR__ . '/includes/header.php';
         <label class="field">
             <span>E-pošta ali uporabniško ime</span>
             <input type="text" name="login" value="<?= e($login) ?>" required autocomplete="username"
-                   data-error="To polje je obvezno.">
+                   data-error="To polje je obvezno">
             <small class="error"></small>
         </label>
 
@@ -74,7 +73,7 @@ require __DIR__ . '/includes/header.php';
             <span>Geslo</span>
             <div class="password-wrap">
                 <input type="password" name="password" required autocomplete="current-password"
-                       data-error="Vpiši geslo.">
+                       data-error="Vpiši geslo">
                 <button type="button" class="btn-icon toggle-password" aria-label="Pokaži geslo"><?= icon('eye') ?></button>
             </div>
             <small class="error"></small>

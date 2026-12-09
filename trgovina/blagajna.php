@@ -10,7 +10,7 @@ require_login();
 
 $cart = cart_details();
 if (!$cart['items']) {
-    flash('info', 'Košarica je prazna.');
+    flash('info', 'Košarica je prazna');
     redirect('kosarica.php');
 }
 
@@ -25,10 +25,10 @@ if (is_post()) {
 
     // Strežniška validacija (JavaScript v brskalniku je mogoče izklopiti).
     if (str_len($fullName) < 3 || str_len($fullName) > 100) {
-        $errors['full_name'] = 'Vpiši ime in priimek (3–100 znakov).';
+        $errors['full_name'] = 'Vpiši ime in priimek, 3–100 znakov';
     }
     if (str_len($address) < 5 || str_len($address) > 255) {
-        $errors['address'] = 'Vpiši naslov za dostavo (5–255 znakov).';
+        $errors['address'] = 'Vpiši naslov za dostavo, 5–255 znakov';
     }
 
     if (!$errors) {
@@ -65,11 +65,11 @@ if (is_post()) {
 
             $pdo->commit();
             cart_clear();
-            flash('success', 'Hvala! Naročilo #' . $orderId . ' je oddano.');
+            flash('success', 'Naročilo #' . $orderId . ' je oddano');
             redirect('narocila.php');
         } catch (RuntimeException $e) {
             $pdo->rollBack();
-            $errors['general'] = $e->getMessage() . ' Popravi količino v košarici.';
+            $errors['general'] = $e->getMessage() . ' Popravi količino v košarici';
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -86,7 +86,7 @@ require __DIR__ . '/includes/header.php';
 
 <div class="page-title">
     <h1>Blagajna</h1>
-    <p class="muted">Preveri naročilo in vpiši podatke za dostavo.</p>
+    <p>Preveri naročilo in vpiši podatke za dostavo</p>
 </div>
 
 <?php if (isset($errors['general'])): ?>
@@ -108,7 +108,7 @@ require __DIR__ . '/includes/header.php';
             <textarea name="address" rows="3" required minlength="5" maxlength="255" autocomplete="street-address"><?= e($address) ?></textarea>
             <small class="error"><?= e($errors['address'] ?? '') ?></small>
         </label>
-        <p class="muted small">Plačilo po povzetju. To je šolski projekt, zato se nič ne pošlje.</p>
+        <p class="muted small">Plačilo po povzetju. Šolski projekt, zato se nič ne pošlje</p>
         <button type="submit" class="btn btn-primary btn-lg">Oddaj naročilo</button>
     </form>
 
@@ -121,7 +121,7 @@ require __DIR__ . '/includes/header.php';
             </div>
         <?php endforeach; ?>
         <div class="summary-row total"><span>Skupaj</span><span><?= price($cart['total']) ?></span></div>
-        <a href="<?= e(url('kosarica.php')) ?>" class="link">← Uredi košarico</a>
+        <a href="<?= e(url('kosarica.php')) ?>" class="link small">Uredi košarico</a>
     </aside>
 </div>
 

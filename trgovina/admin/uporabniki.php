@@ -9,10 +9,10 @@ if (is_post()) {
     $role = post_str('role');
 
     if ($id === current_user()['id']) {
-        flash('error', 'Svoje vloge ne moreš spremeniti (da ne ostaneš brez dostopa).');
+        flash('error', 'Svoje vloge ne moreš spremeniti, sicer bi ostal brez dostopa');
     } elseif (in_array($role, ['user', 'admin'], true)) {
         db()->prepare('UPDATE users SET role = ? WHERE id = ?')->execute([$role, $id]);
-        flash('success', 'Vloga uporabnika je spremenjena.');
+        flash('success', 'Vloga uporabnika je spremenjena');
     }
     redirect('admin/uporabniki.php');
 }
@@ -49,13 +49,13 @@ require __DIR__ . '/../includes/header.php';
         <tbody>
         <?php foreach ($users as $u): ?>
             <tr>
-                <td data-label="Uporabnik"><strong><?= e($u['username']) ?></strong></td>
-                <td data-label="E-pošta"><?= e($u['email']) ?></td>
-                <td data-label="Registriran"><?= e(date('d. m. Y', strtotime($u['created_at']))) ?></td>
+                <td data-label="Uporabnik"><?= e($u['username']) ?></td>
+                <td data-label="E-pošta" class="muted"><?= e($u['email']) ?></td>
+                <td data-label="Registriran" class="muted"><?= e(date('d. m. Y', strtotime($u['created_at']))) ?></td>
                 <td data-label="Naročil" class="num"><?= (int) $u['orders'] ?></td>
                 <td data-label="Vloga">
                     <?php if ((int) $u['id'] === current_user()['id']): ?>
-                        <span class="tag tag-green">admin (ti)</span>
+                        <span class="muted">administrator, ti</span>
                     <?php else: ?>
                         <form method="post" class="inline-form" data-confirm="Spremenim vlogo uporabnika <?= e($u['username']) ?>?">
                             <?= csrf_field() ?>

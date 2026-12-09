@@ -65,7 +65,7 @@ require __DIR__ . '/includes/header.php';
 
 <div class="page-title">
     <h1>Izdelki</h1>
-    <p class="muted">Najdenih izdelkov: <strong><?= count($products) ?></strong></p>
+    <p><span class="mono"><?= count($products) ?></span> <?= count($products) === 1 ? 'izdelek' : 'izdelkov' ?><?= $q !== '' ? ' za „' . e($q) . '“' : '' ?></p>
 </div>
 
 <div class="shop-layout">
@@ -112,7 +112,7 @@ require __DIR__ . '/includes/header.php';
             </label>
 
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary"><?= icon('search') ?> Filtriraj</button>
+                <button type="submit" class="btn btn-secondary">Filtriraj</button>
                 <a href="<?= e(url('izdelki.php')) ?>" class="btn btn-ghost">Počisti</a>
             </div>
         </form>
@@ -121,9 +121,9 @@ require __DIR__ . '/includes/header.php';
     <section>
         <?php if (!$products): ?>
             <div class="card empty">
-                <div class="big-icon"><?= icon('search') ?></div>
                 <h2>Ni zadetkov</h2>
-                <p class="muted">Poskusi z drugim iskalnim nizom ali odstrani kakšen filter.</p>
+                <p class="muted">Poskusi z drugim iskalnim nizom ali odstrani kakšen filter</p>
+                <a href="<?= e(url('izdelki.php')) ?>" class="btn btn-secondary">Počisti filtre</a>
             </div>
         <?php else: ?>
             <div class="product-grid">

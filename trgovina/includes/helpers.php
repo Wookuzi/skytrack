@@ -116,6 +116,14 @@ function stock_status(int|string $stock): array
     return ['status-ok', 'Na zalogi'];
 }
 
+/** Razred pikice za stanje naročila (narocila.php, admin/index.php, admin/narocila.php). */
+const ORDER_STATUS_CLASS = [
+    'novo'       => 'status-info',
+    'v obdelavi' => 'status-warn',
+    'poslano'    => 'status-ok',
+    'preklicano' => 'status-bad',
+];
+
 /** Pot do slike izdelka ali nadomestne slike. */
 function product_image(?string $file): string
 {

@@ -16,7 +16,7 @@ if (!$product) {
     $pageTitle = 'Izdelek ne obstaja';
     require __DIR__ . '/includes/header.php';
     echo '<section class="card narrow center"><h1>Izdelek ne obstaja</h1>'
-       . '<p class="muted">Morda je bil odstranjen iz ponudbe.</p>'
+       . '<p class="muted">Morda je bil odstranjen iz ponudbe</p>'
        . '<a class="btn btn-primary" href="' . e(url('izdelki.php')) . '">Na seznam izdelkov</a></section>';
     require __DIR__ . '/includes/footer.php';
     exit;
@@ -81,7 +81,7 @@ require __DIR__ . '/includes/header.php';
                 <button type="submit" class="btn btn-primary btn-lg">Dodaj v košarico</button>
             </form>
             <?php if ($inCart): ?>
-                <p class="muted small">V košarici že imaš <?= (int) $inCart ?> kos.</p>
+                <p class="muted small">V košarici že imaš <span class="mono"><?= (int) $inCart ?></span> kos.</p>
             <?php endif; ?>
         <?php endif; ?>
     </div>

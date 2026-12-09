@@ -11,7 +11,7 @@ if (is_post()) {
     $status = post_str('status');
     if (in_array($status, $statuses, true)) {
         db()->prepare('UPDATE orders SET status = ? WHERE id = ?')->execute([$status, $id]);
-        flash('success', 'Stanje naročila #' . $id . ' je zdaj „' . $status . '“.');
+        flash('success', 'Stanje naročila #' . $id . ' je zdaj „' . $status . '“');
     }
     redirect('admin/narocila.php');
 }
@@ -49,18 +49,19 @@ require __DIR__ . '/../includes/header.php';
         </thead>
         <tbody>
         <?php if (!$orders): ?>
-            <tr><td colspan="7" class="muted center">Ni še naročil.</td></tr>
+            <tr><td colspan="7" class="muted center">Ni še naročil</td></tr>
         <?php endif; ?>
         <?php foreach ($orders as $o): ?>
             <tr>
-                <td data-label="#"><strong><?= (int) $o['id'] ?></strong></td>
-                <td data-label="Kupec"><?= e($o['username']) ?><br><span class="muted small"><?= e($o['email']) ?></span></td>
-                <td data-label="Dostava"><?= e($o['full_name']) ?><br><span class="muted small"><?= e($o['address']) ?></span></td>
-                <td data-label="Datum"><?= e(date('d. m. Y H:i', strtotime($o['created_at']))) ?></td>
+                <td data-label="#" class="mono"><?= (int) $o['id'] ?></td>
+                <td data-label="Kupec"><span class="stack"><span><?= e($o['username']) ?></span><span class="muted small"><?= e($o['email']) ?></span></span></td>
+                <td data-label="Dostava"><span class="stack"><span><?= e($o['full_name']) ?></span><span class="muted small"><?= e($o['address']) ?></span></span></td>
+                <td data-label="Datum" class="muted"><?= e(date('d. m. Y, H:i', strtotime($o['created_at']))) ?></td>
                 <td data-label="Kosov" class="num"><?= (int) $o['pieces'] ?></td>
-                <td data-label="Skupaj" class="num"><strong><?= price($o['total']) ?></strong></td>
+                <td data-label="Skupaj" class="num"><?= price($o['total']) ?></td>
                 <td data-label="Stanje">
-                    <form method="post" class="inline-form">
+                    <form method="post" class="inline-form status-form">
+                        <span class="status <?= ORDER_STATUS_CLASS[$o['status']] ?? '' ?>" aria-hidden="true"></span>
                         <?= csrf_field() ?>
                         <input type="hidden" name="id" value="<?= (int) $o['id'] ?>">
                         <select name="status" data-autosubmit aria-label="Stanje naročila #<?= (int) $o['id'] ?>">

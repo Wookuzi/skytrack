@@ -25,9 +25,9 @@ if (is_post() && post_str('action') === 'delete') {
                 unlink($file);
             }
         }
-        flash('success', 'Izdelek „' . $product['name'] . '“ je izbrisan.');
+        flash('success', 'Izdelek „' . $product['name'] . '“ je izbrisan');
     } else {
-        flash('error', 'Izdelek ne obstaja.');
+        flash('error', 'Izdelek ne obstaja');
     }
     redirect('admin/izdelki.php');
 }
@@ -60,7 +60,7 @@ require __DIR__ . '/../includes/header.php';
         <?= icon('search') ?>
         <input type="search" name="q" value="<?= e($q) ?>" placeholder="Išči po imenu ali znamki" aria-label="Iskanje izdelkov">
     </form>
-    <a class="btn btn-primary" href="<?= e(url('admin/izdelek.php')) ?>"><?= icon('plus') ?> Dodaj izdelek</a>
+    <a class="btn btn-primary" href="<?= e(url('admin/izdelek.php')) ?>"><?= icon('plus') ?> Nov izdelek</a>
 </div>
 
 <div class="card table-card">
@@ -76,24 +76,25 @@ require __DIR__ . '/../includes/header.php';
         </thead>
         <tbody>
         <?php if (!$products): ?>
-            <tr><td colspan="5" class="muted center">Ni izdelkov.</td></tr>
+            <tr><td colspan="5" class="muted center">Ni izdelkov<?= $q !== '' ? ' za „' . e($q) . '“' : '' ?></td></tr>
         <?php endif; ?>
         <?php foreach ($products as $p): ?>
             <tr>
                 <td data-label="Izdelek">
                     <a class="cart-product" href="<?= e(url('izdelek.php?id=' . $p['id'])) ?>">
                         <img src="<?= e(product_image($p['image'])) ?>" alt="">
-                        <span><?= e($p['name']) ?><br><span class="muted small"><?= e($p['brand'] ?? '') ?></span></span>
+                        <span><span class="name"><?= e($p['name']) ?></span><span class="code"><?= e(product_code($p['id'])) ?><?= $p['brand'] ? ' · ' . e($p['brand']) : '' ?></span></span>
                     </a>
                 </td>
-                <td data-label="Kategorija"><?= e($p['category_name'] ?? '—') ?></td>
+                <td data-label="Kategorija" class="muted"><?= e($p['category_name'] ?? 'Brez kategorije') ?></td>
                 <td data-label="Cena" class="num"><?= price($p['price']) ?></td>
                 <td data-label="Zaloga" class="num">
-                    <span class="tag <?= (int) $p['stock'] === 0 ? 'tag-red' : ((int) $p['stock'] <= 5 ? 'tag-orange' : 'tag-green') ?>"><?= (int) $p['stock'] ?></span>
+                    <?php [$stockClass] = stock_status($p['stock']); ?>
+                    <span class="status <?= $stockClass ?>"><?= (int) $p['stock'] ?></span>
                 </td>
                 <td class="num actions">
                     <a class="btn btn-icon" href="<?= e(url('admin/izdelek.php?id=' . $p['id'])) ?>" title="Uredi" aria-label="Uredi <?= e($p['name']) ?>"><?= icon('edit') ?></a>
-                    <form method="post" data-confirm="Res želiš izbrisati izdelek „<?= e($p['name']) ?>“? Tega ni mogoče razveljaviti.">
+                    <form method="post" data-confirm="Res želiš izbrisati izdelek „<?= e($p['name']) ?>“? Tega ni mogoče razveljaviti">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
