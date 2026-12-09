@@ -20,8 +20,6 @@ if ($orders) {
     }
 }
 
-$statusClass = ['novo' => 'tag-blue', 'v obdelavi' => 'tag-orange', 'poslano' => 'tag-green', 'preklicano' => 'tag-red'];
-
 $pageTitle = 'Moja naročila';
 $activeNav = 'orders';
 require __DIR__ . '/includes/header.php';
@@ -33,9 +31,9 @@ require __DIR__ . '/includes/header.php';
 
 <?php if (!$orders): ?>
     <div class="card empty">
-        <div class="big-icon"><?= icon('box') ?></div>
         <h2>Še nimaš naročil</h2>
-        <a href="<?= e(url('izdelki.php')) ?>" class="btn btn-primary">Začni nakupovati</a>
+        <p class="muted">Oddana naročila in njihovo stanje se prikažejo tukaj</p>
+        <a href="<?= e(url('izdelki.php')) ?>" class="btn btn-primary">Na izdelke</a>
     </div>
 <?php else: ?>
     <div class="order-list">
@@ -43,10 +41,10 @@ require __DIR__ . '/includes/header.php';
             <article class="card order">
                 <header class="order-head">
                     <div>
-                        <h2>Naročilo #<?= (int) $o['id'] ?></h2>
+                        <h2>Naročilo <span class="mono">#<?= (int) $o['id'] ?></span></h2>
                         <span class="muted small"><?= e(date('d. m. Y, H:i', strtotime($o['created_at']))) ?></span>
                     </div>
-                    <span class="tag <?= $statusClass[$o['status']] ?? '' ?>"><?= e($o['status']) ?></span>
+                    <span class="status <?= ORDER_STATUS_CLASS[$o['status']] ?? '' ?>"><?= e($o['status']) ?></span>
                 </header>
                 <ul class="order-items">
                     <?php foreach ($itemsByOrder[$o['id']] ?? [] as $it): ?>

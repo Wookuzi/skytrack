@@ -32,16 +32,23 @@ CREATE TABLE categories (
     UNIQUE KEY uq_categories_name (name)
 ) ENGINE=InnoDB;
 
--- Izdelki. Slika je ime datoteke v mapi uploads/.
+-- Izdelki (modeli letal). Slika je ime datoteke v mapi uploads/.
+-- wiki_title je naslov članka na angleški Wikipediji o pravem letalu: iz njega
+-- tools/prenesi-slike.php prenese fotografijo z Wikimedia Commons in zapiše
+-- avtorja in licenco v image_credit ter povezavo na izvirnik v image_source.
 CREATE TABLE products (
-    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    category_id INT UNSIGNED NULL,
-    name        VARCHAR(120) NOT NULL,
-    brand       VARCHAR(60)  NULL,
-    description TEXT NOT NULL,
-    price       DECIMAL(10, 2) NOT NULL,
-    stock       INT UNSIGNED NOT NULL DEFAULT 0,
-    image       VARCHAR(255) NULL,
+    id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    category_id  INT UNSIGNED NULL,
+    name         VARCHAR(120) NOT NULL,
+    brand        VARCHAR(60)  NULL,
+    scale        VARCHAR(10)  NULL,
+    description  TEXT NOT NULL,
+    price        DECIMAL(10, 2) NOT NULL,
+    stock        INT UNSIGNED NOT NULL DEFAULT 0,
+    image        VARCHAR(255) NULL,
+    wiki_title   VARCHAR(120) NULL,
+    image_credit VARCHAR(255) NULL,
+    image_source VARCHAR(255) NULL,
     created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT chk_products_price CHECK (price >= 0),
@@ -86,23 +93,23 @@ INSERT INTO users (username, email, password_hash, role) VALUES
 ('uporabnik', 'uporabnik@skytrack.si', '$2y$10$ma8eRj/tgwHWQCPyPY2e0eZdckYefTJokfV4uaDIvrjvwyHu1c1WC', 'user');
 
 INSERT INTO categories (id, name) VALUES
-(1, 'Modeli letal'),
-(2, 'Radijska oprema'),
-(3, 'Spotterska oprema'),
-(4, 'Oblačila'),
-(5, 'Knjige in zemljevidi');
+(1, 'Potniška letala'),
+(2, 'Vojaška letala'),
+(3, 'Poslovna letala');
 
-INSERT INTO products (category_id, name, brand, description, price, stock, image) VALUES
-(1, 'Airbus A320neo, 1:200', 'Herpa', 'Kovinski model Airbusa A320neo v merilu 1:200 s stojalom in podvozjem. Podrobno izdelane barve letalske družbe, primeren za zbiratelje.', 64.90, 12, 'a320neo.svg'),
-(1, 'Boeing 787-9 Dreamliner, 1:400', 'Gemini Jets', 'Natančen model Dreamlinerja v merilu 1:400. Gibljivi zakrilci, podrobna pilotska kabina in priložen podstavek.', 42.50, 8, 'b787.svg'),
-(1, 'Pilatus PC-12, 1:72', 'Revell', 'Plastični komplet za sestavljanje švicarskega enomotornega turbopropelerskega letala. Priložena navodila in nalepke.', 29.99, 20, 'pc12.svg'),
-(2, 'ADS-B sprejemnik USB 1090 MHz', 'FlightAware', 'Sprejemnik s filtrom za 1090 MHz. Priključiš ga na računalnik ali Raspberry Pi in na lastnem zemljevidu vidiš letala v dosegu do 300 km.', 39.90, 25, 'adsb.svg'),
-(2, 'Antena ADS-B 1090 MHz, 66 cm', 'SkyTrack', 'Zunanja kolinearna antena za boljši sprejem signalov ADS-B. Vodotesno ohišje in 10 m kabla.', 54.00, 10, 'antena.svg'),
-(2, 'Letalski radijski skener', 'Uniden', 'Ročni skener za letalski pas 108–137 MHz. Poslušaj stolp, približevanje in ATIS z najbližjega letališča.', 189.00, 5, 'skener.svg'),
-(3, 'Daljnogled 10x42 ED', 'Nikon', 'Svetel daljnogled s steklom ED in vodotesnim ohišjem. Idealen za opazovanje letal ob vzletni stezi.', 279.00, 6, 'daljnogled.svg'),
-(3, 'Zložljiva spotterska lestev', 'SkyTrack', 'Lahka aluminijasta lestev s tremi stopnicami za fotografiranje čez ograjo letališča. Teža 3,2 kg.', 79.90, 9, 'lestev.svg'),
-(3, 'Odsevni brezrokavnik s kartico', 'SkyTrack', 'Rumeni odsevni brezrokavnik z žepom za kartico spotterja. Velikosti od S do XXL.', 14.90, 40, 'brezrokavnik.svg'),
-(4, 'Majica "Squawk 7700"', 'SkyTrack', 'Bombažna majica s potiskom za vse, ki vedo, kaj pomeni squawk 7700. Črna, velikosti od S do XXL.', 22.00, 30, 'majica.svg'),
-(4, 'Kapa pilota', 'SkyTrack', 'Kapa s ščitnikom in vezenim logotipom SkyTrack. Nastavljiva velikost.', 18.50, 35, 'kapa.svg'),
-(5, 'Letalska karta Slovenije VFR', 'Kontrola zračnega prometa', 'Karta za vizualno letenje v merilu 1:500.000 z zračnimi prostori, letališči in frekvencami.', 24.00, 15, 'karta.svg'),
-(5, 'Vodnik po letalih sveta', 'Mladinska knjiga', 'Prepoznaj več kot 300 potniških, tovornih in vojaških letal. Fotografije, silhuete in tehnični podatki.', 34.90, 0, 'knjiga.svg');
+INSERT INTO products (category_id, name, brand, scale, description, price, stock, wiki_title) VALUES
+(1, 'Airbus A320neo', 'Herpa', '1:200', 'Kovinski model najbolj prodajanega ozkotrupnega letala nove generacije. Motorji LEAP-1A z nazobčanimi izstopi, sharklets na koncih kril, podvozje in stojalo v kompletu.', 69.90, 12, 'Airbus A320neo family'),
+(1, 'Airbus A350-900', 'JC Wings', '1:200', 'Širokotrupni Airbus s krili iz kompozita in značilno masko okoli oken pilotske kabine. Upogib kril je odlit v kovino, zakrilca so ločeni deli.', 119.00, 7, 'Airbus A350'),
+(1, 'Airbus A380-800', 'Gemini Jets', '1:400', 'Največje potniško letalo na svetu v merilu 1:400: dve polni palubi, štirje motorji in 22 koles glavnega podvozja na 20 cm dolgem modelu.', 74.90, 9, 'Airbus A380'),
+(1, 'Boeing 737 MAX 8', 'Herpa', '1:200', 'Model najnovejše različice Boeinga 737 z motorji CFM LEAP-1B in razcepljenimi winglet konci kril. Kovinsko ohišje, plastične antene.', 72.90, 10, 'Boeing 737 MAX'),
+(1, 'Boeing 747-8 Intercontinental', 'Phoenix', '1:400', 'Kraljica neba v zadnji različici: podaljšan trup, nova krila z nagnjenimi konci in motorji GEnx-2B. Podrobno odtisnjena vrata in okna.', 64.90, 6, 'Boeing 747-8'),
+(1, 'Boeing 787-9 Dreamliner', 'Gemini Jets', '1:200', 'Dreamliner z gladkim nosom, zobčastimi pokrovi motorjev in krili, ki se v letu upognejo navzgor. Na voljo z izvlečenim podvozjem ali na stojalu v letu.', 109.00, 8, 'Boeing 787 Dreamliner'),
+(2, 'F-16C Fighting Falcon', 'Hobby Master', '1:72', 'Večnamenski lovec z mehurčastim pokrovom pilotske kabine, dovodnikom zraka pod trupom in raketami AIM-9 na koncih kril. Kovinski trup, 21 cm dolžine.', 89.00, 11, 'General Dynamics F-16 Fighting Falcon'),
+(2, 'F-35A Lightning II', 'Hobby Master', '1:72', 'Prikriti lovec pete generacije z notranjimi bombnimi jaški. Model ima odprte ali zaprte jaške, mat sivi premaz in oznake izbrane enote.', 99.00, 8, 'Lockheed Martin F-35 Lightning II'),
+(2, 'F-22 Raptor', 'Air Force 1', '1:72', 'Lovec z usmerjenim potiskom in značilnimi kotnimi površinami. Na stojalu je postavljen v strm vzpon, pokrov kabine ima zlato zatemnitev.', 94.00, 5, 'Lockheed Martin F-22 Raptor'),
+(2, 'F/A-18E Super Hornet', 'JC Wings', '1:72', 'Palubni lovec mornarice z zložljivimi konci kril, kljuko za pristanek in dodatnimi rezervoarji. Kril je mogoče postaviti zložene ali razprte.', 84.00, 7, 'Boeing F/A-18E/F Super Hornet'),
+(2, 'Eurofighter Typhoon', 'Hobby Master', '1:72', 'Evropski lovec s kanardi in delta krilom. Model ima ločene kanarde, odprt ali zaprt pokrov in rakete Meteor pod trupom.', 92.00, 6, 'Eurofighter Typhoon'),
+(2, 'Saab JAS 39 Gripen', 'Hobby Master', '1:72', 'Lahek švedski lovec, ki lahko pristane na cesti. Kovinski model s kanardi, delta krilom in tremi podvesnimi rezervoarji.', 86.00, 3, 'Saab JAS 39 Gripen'),
+(3, 'Gulfstream G650', 'Herpa', '1:200', 'Medcelinsko poslovno letalo z velikimi ovalnimi okni in krili z veliko puščico. Model ima kromirane robove kril in podrobna vrata s stopnicami.', 59.90, 9, 'Gulfstream G650'),
+(3, 'Dassault Falcon 8X', 'Herpa', '1:200', 'Trimotorno poslovno letalo s srednjim motorjem v korenu repa. Odlit v kovino, s stojalom in izvlečenim podvozjem.', 57.90, 0, 'Dassault Falcon 8X'),
+(3, 'Pilatus PC-24', 'Herpa', '1:100', 'Švicarsko poslovno letalo, ki pristaja tudi na makadamskih stezah. Večje merilo 1:100 pokaže odprta tovorna vrata in kabino.', 49.90, 14, 'Pilatus PC-24');

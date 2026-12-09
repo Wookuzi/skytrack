@@ -8,6 +8,7 @@
 // 5. Samodejna oddaja filtrov in količin (data-autosubmit)
 // 6. Gumba + in − za količino
 // 7. Predogled slike pred nalaganjem in števec znakov
+// 8. Samodejni prenos manjkajočih fotografij z Wikimedie (api/slike.php)
 //
 // Pomembno: to je samo udobje za uporabnika. Vsi podatki se ponovno preverijo
 // v PHP na strežniku, ker lahko kdo JavaScript izklopi ali pošlje zahtevo mimo obrazca.
@@ -22,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initQuantityButtons();
     initImagePreview();
     initCounters();
+    initPhotoSync();
 });
 
 /* 1. Mobilni meni ---------------------------------------------------------- */
@@ -49,10 +51,10 @@ function initMobileNav() {
 /** Vrne sporočilo o napaki za eno polje ali prazen niz, če je polje v redu. */
 function fieldError(input) {
     const value = input.type === 'checkbox' ? input.checked : input.value.trim();
-    const custom = input.dataset.error || 'Polje ni pravilno izpolnjeno.';
+    const custom = input.dataset.error || 'Polje ni pravilno izpolnjeno';
 
     if (input.required && !value) {
-        return input.type === 'checkbox' ? custom : 'To polje je obvezno.';
+        return input.type === 'checkbox' ? custom : 'To polje je obvezno';
     }
     if (input.dataset.match) {
         const other = input.form.elements[input.dataset.match];
@@ -116,7 +118,8 @@ function initPasswordTools() {
     });
 
     document.querySelectorAll('input[data-strength]').forEach((input) => {
-        const bar = input.closest('.field').querySelector('.strength span');
+        // Stopnja 0–4 gre v data-level, barvo in dolžino traku določi CSS.
+        const meter = input.closest('.field').querySelector('.strength');
         input.addEventListener('input', () => {
             const v = input.value;
             let score = 0;
@@ -125,9 +128,7 @@ function initPasswordTools() {
             if (/[a-z]/.test(v) && /[A-Z]/.test(v)) score++;
             if (/\d/.test(v)) score++;
             if (/[^A-Za-z0-9]/.test(v)) score++;
-            const colors = ['#ff6b6b', '#ff6b6b', '#ffb35c', '#ffb35c', '#6ee7a0', '#d4f36a'];
-            bar.style.width = `${(score / 5) * 100}%`;
-            bar.style.background = colors[score];
+            meter.dataset.level = v ? String(Math.max(1, Math.min(4, score - 1))) : '0';
         });
     });
 }
@@ -179,7 +180,7 @@ function initImagePreview() {
         const file = input.files[0];
         if (!file) return;
         if (file.size > 2 * 1024 * 1024) {
-            showFieldError(input, 'Slika je prevelika (največ 2 MB).');
+            showFieldError(input, 'Slika je prevelika, največ 2 MB');
             input.value = '';
             return;
         }
@@ -197,4 +198,25 @@ function initCounters() {
         ta.addEventListener('input', update);
         update();
     });
+}
+
+/* 8. Fotografije z Wikimedie ------------------------------------------------- */
+// Strežnik ob vsakem klicu prenese eno manjkajočo fotografijo. Ko je slika
+// prenesena, jo zamenjamo na strani, brez ponovnega nalaganja.
+async function initPhotoSync() {
+    const marker = document.querySelector('[data-photo-sync]');
+    if (!marker) return;
+    for (let i = 0; i < 40; i++) {
+        let data;
+        try {
+            const res = await fetch(marker.dataset.photoSync, { method: 'POST' });
+            data = await res.json();
+        } catch {
+            return;
+        }
+        if (data.done) {
+            document.querySelectorAll(`img[data-photo-id="${data.done.id}"]`).forEach((img) => { img.src = data.done.src; });
+        }
+        if (!data.remaining || data.paused || data.busy) return;
+    }
 }

@@ -13,5 +13,5 @@ logout_user();
 // Seja je uničena; za sporočilo o odjavi začnemo novo, prazno sejo z novim ID-jem.
 session_start();
 session_regenerate_id(true);
-flash('info', 'Odjavljen si. Na svidenje!');
+flash('info', 'Odjavljen si');
 redirect('index.php');

@@ -16,6 +16,13 @@ Vaja: *Spletna trgovina s PHP in MySQL*. Angular čelni del SkyTrack je v korenu
 
    Namesto povezave lahko mapo `trgovina` tudi prekopiraš v `htdocs` in jo preimenuješ v `skytrack`.
 4. Odpri <http://localhost/skytrack/>.
+5. **Fotografije letal.** Ob prvem obisku trgovine z internetno povezavo se fotografije pravih letal prenesejo same: `assets/js/main.js` v ozadju kliče `api/slike.php`, ki za vsak model poišče glavno prosto fotografijo članka na angleški Wikipediji (stolpec `wiki_title`), jo shrani v `uploads/wiki_<id>.jpg` in avtorja ter licenco (CC BY, CC BY-SA ali javna last) v `uploads/wiki_<id>.json`. Avtor se izpiše pod fotografijo na strani izdelka. Ročno: gumb *Prenesi fotografije* v *Administracija → Izdelki* ali `C:\xampp\php\php.exe tools\prenesi-slike.php`.
+
+   **Za zagovor brez interneta:** ko so slike prenesene, datoteke `uploads/wiki_*` dodaj v Git (`git add trgovina/uploads && git commit`). Trgovina jih najde po ID-ju izdelka tudi po ponovnem uvozu baze, zato potem internet ni več potreben.
+
+**Radar** (`letala.php`) prikazuje letala v okolici iz javnih virov ADS-B [adsb.lol](https://adsb.lol) in [airplanes.live](https://airplanes.live) prek posrednika `api/letala.php`, na satelitskih posnetkih Esri. Brskalnik vpraša za lokacijo; če je ne dovoliš, se prikaže okolica Ljubljane.
+
+**Domača stran** riše 3D lovca s knjižnico [Three.js](https://threejs.org) in zgodbo ob drsenju z [GSAP ScrollTrigger](https://gsap.com). Obe knjižnici in [Leaflet](https://leafletjs.com) sta v `assets/vendor/`, zato za delovanje ni potreben noben CDN ali `npm install`.
 
 **Testna računa** (gesli sta v bazi samo kot zgoščeni vrednosti):
 
@@ -33,9 +40,9 @@ Nastavitve povezave z bazo so v [`config.php`](config.php) (privzeto: `root` bre
 | | |
 |---|---|
 | **Ime** | SkyTrack Shop |
-| **Tematika** | Oprema za letalske navdušence in spotterje (dopolnitev aplikacije SkyTrack za sledenje letalom) |
-| **Izdelki** | modeli letal, sprejemniki ADS-B in antene, letalski radijski skener, daljnogledi, spotterska lestev in brezrokavnik, majice in kape, letalske karte in knjige |
-| **Kategorije** | Modeli letal, Radijska oprema, Spotterska oprema, Oblačila, Knjige in zemljevidi |
+| **Tematika** | Kovinski modeli letal za zbiratelje (dopolnitev aplikacije SkyTrack za sledenje letalom) |
+| **Izdelki** | Airbus A320neo, A350, A380, Boeing 737 MAX, 747-8, 787-9, F-16, F-35, F-22, Super Hornet, Typhoon, Gripen, Gulfstream G650, Falcon 8X, Pilatus PC-24 |
+| **Kategorije** | Potniška letala, Vojaška letala, Poslovna letala |
 
 ### Struktura strani in navigacija
 
@@ -43,6 +50,7 @@ Nastavitve povezave z bazo so v [`config.php`](config.php) (privzeto: `root` bre
 |---|---|---|
 | Domov (iskalnik, kategorije, novi izdelki) | `index.php` | vsi |
 | Izdelki (iskanje, filtri, razvrščanje) | `izdelki.php` | vsi |
+| Radar: letala v bližini nad satelitsko sliko | `letala.php` (podatki: `api/letala.php`) | vsi |
 | Podrobnosti izdelka | `izdelek.php?id=…` | vsi |
 | Košarica | `kosarica.php` | vsi |
 | O trgovini | `o-nas.php` | vsi |

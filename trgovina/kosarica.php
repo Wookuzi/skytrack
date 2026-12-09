@@ -14,7 +14,7 @@ if (is_post()) {
 
     if ($action === 'clear') {
         cart_clear();
-        flash('info', 'Košarica je izpraznjena.');
+        flash('info', 'Košarica je izpraznjena');
         redirect('kosarica.php');
     }
 
@@ -23,7 +23,7 @@ if (is_post()) {
     $product = $stmt->fetch();
 
     if (!$product) {
-        flash('error', 'Izdelek ne obstaja.');
+        flash('error', 'Izdelek ne obstaja');
         redirect('kosarica.php');
     }
 
@@ -34,14 +34,14 @@ if (is_post()) {
         case 'add':
             $wanted = $current + max(1, $quantity);
             if ($stock === 0) {
-                flash('error', 'Izdelka „' . $product['name'] . '“ ni na zalogi.');
+                flash('error', 'Izdelka „' . $product['name'] . '“ ni na zalogi');
                 break;
             }
             if ($wanted > $stock) {
                 $wanted = $stock;
-                flash('info', 'Na zalogi je samo ' . $stock . ' kos. izdelka „' . $product['name'] . '“.');
+                flash('info', 'Na zalogi je samo ' . $stock . ' kos. izdelka „' . $product['name'] . '“');
             } else {
-                flash('success', '„' . $product['name'] . '“ je dodan v košarico.');
+                flash('success', '„' . $product['name'] . '“ je dodan v košarico');
             }
             cart_set($productId, $wanted);
             break;
@@ -49,14 +49,14 @@ if (is_post()) {
         case 'update':
             if ($quantity > $stock) {
                 $quantity = $stock;
-                flash('info', 'Količina je omejena na zalogo (' . $stock . ' kos.).');
+                flash('info', 'Količina je omejena na zalogo, ' . $stock . ' kos.');
             }
             cart_set($productId, $quantity);
             break;
 
         case 'remove':
             cart_set($productId, 0);
-            flash('info', '„' . $product['name'] . '“ je odstranjen iz košarice.');
+            flash('info', '„' . $product['name'] . '“ je odstranjen iz košarice');
             break;
     }
 
@@ -82,9 +82,8 @@ require __DIR__ . '/includes/header.php';
 
 <?php if (!$cart['items']): ?>
     <div class="card empty">
-        <div class="big-icon"><?= icon('cart') ?></div>
         <h2>Košarica je prazna</h2>
-        <p class="muted">Oglej si ponudbo in dodaj kaj zanimivega.</p>
+        <p class="muted">Izdelke dodaš z gumbom V košarico na seznamu ali strani izdelka</p>
         <a href="<?= e(url('izdelki.php')) ?>" class="btn btn-primary">Na izdelke</a>
     </div>
 <?php else: ?>
@@ -105,8 +104,8 @@ require __DIR__ . '/includes/header.php';
                     <tr>
                         <td data-label="Izdelek">
                             <a class="cart-product" href="<?= e(url('izdelek.php?id=' . $item['id'])) ?>">
-                                <img src="<?= e(product_image($item['image'])) ?>" alt="">
-                                <span><?= e($item['name']) ?></span>
+                                <img src="<?= e(product_image($item['image'], $item['id'])) ?>" data-photo-id="<?= (int) $item['id'] ?>" alt="">
+                                <span><span class="name"><?= e($item['name']) ?></span><span class="code"><?= e(product_code($item['id'])) ?></span></span>
                             </a>
                         </td>
                         <td data-label="Cena" class="num"><?= price($item['price']) ?></td>
@@ -121,7 +120,7 @@ require __DIR__ . '/includes/header.php';
                                 <noscript><button type="submit" class="btn btn-ghost btn-sm">Posodobi</button></noscript>
                             </form>
                         </td>
-                        <td data-label="Skupaj" class="num"><strong><?= price($item['subtotal']) ?></strong></td>
+                        <td data-label="Skupaj" class="num"><?= price($item['subtotal']) ?></td>
                         <td class="num">
                             <form method="post" action="<?= e(url('kosarica.php')) ?>">
                                 <?= csrf_field() ?>
@@ -139,12 +138,12 @@ require __DIR__ . '/includes/header.php';
         <aside class="card summary">
             <h2>Povzetek</h2>
             <div class="summary-row"><span>Izdelkov</span><span><?= cart_count() ?> kos.</span></div>
-            <div class="summary-row"><span>Dostava</span><span>brezplačna</span></div>
+            <div class="summary-row"><span>Dostava</span><span class="plain">Brezplačna</span></div>
             <div class="summary-row total"><span>Skupaj</span><span><?= price($cart['total']) ?></span></div>
 
             <a href="<?= e(url('blagajna.php')) ?>" class="btn btn-primary btn-block">Na blagajno</a>
             <?php if (!is_logged_in()): ?>
-                <p class="muted small center">Za oddajo naročila se moraš prijaviti.</p>
+                <p class="muted small center">Za oddajo naročila se prijavi</p>
             <?php endif; ?>
 
             <form method="post" action="<?= e(url('kosarica.php')) ?>" data-confirm="Res želiš izprazniti košarico?">

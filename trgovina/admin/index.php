@@ -28,31 +28,47 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="page-title">
     <h1>Administracija</h1>
-    <p class="muted">Upravljanje izdelkov, naročil in uporabnikov.</p>
+    <p>Izdelki, naročila in uporabniki</p>
 </div>
 <?php require __DIR__ . '/../includes/admin-nav.php'; ?>
 
 <div class="stat-grid">
-    <div class="card stat"><strong><?= (int) $stats['products'] ?></strong><span class="muted">izdelkov (<?= (int) $stats['out_of_stock'] ?> razprodanih)</span></div>
-    <div class="card stat"><strong><?= (int) $stats['orders'] ?></strong><span class="muted">naročil (<?= (int) $stats['new_orders'] ?> novih)</span></div>
-    <div class="card stat"><strong><?= price($stats['revenue']) ?></strong><span class="muted">prometa</span></div>
-    <div class="card stat"><strong><?= (int) $stats['users'] ?></strong><span class="muted">uporabnikov</span></div>
+    <div class="card stat">
+        <span class="stat-label">Izdelki</span>
+        <span class="stat-value"><?= (int) $stats['products'] ?></span>
+        <span class="stat-note"><?= (int) $stats['out_of_stock'] ?> razprodanih</span>
+    </div>
+    <div class="card stat">
+        <span class="stat-label">Naročila</span>
+        <span class="stat-value"><?= (int) $stats['orders'] ?></span>
+        <span class="stat-note"><?= (int) $stats['new_orders'] ?> novih</span>
+    </div>
+    <div class="card stat">
+        <span class="stat-label">Promet</span>
+        <span class="stat-value"><?= price($stats['revenue']) ?></span>
+        <span class="stat-note">brez preklicanih naročil</span>
+    </div>
+    <div class="card stat">
+        <span class="stat-label">Uporabniki</span>
+        <span class="stat-value"><?= (int) $stats['users'] ?></span>
+    </div>
 </div>
 
-<div class="info-grid two">
+<div class="admin-grid">
     <section class="card">
         <div class="section-head">
             <h2>Nizka zaloga</h2>
-            <a class="btn btn-primary btn-sm" href="<?= e(url('admin/izdelek.php')) ?>"><?= icon('plus') ?> Nov izdelek</a>
+            <a class="link small" href="<?= e(url('admin/izdelki.php')) ?>">Vsi izdelki</a>
         </div>
         <?php if (!$lowStock): ?>
-            <p class="muted">Vsi izdelki imajo dovolj zaloge.</p>
+            <p class="muted">Vsi izdelki imajo vsaj 6 kosov na zalogi</p>
         <?php else: ?>
             <ul class="simple-list">
                 <?php foreach ($lowStock as $p): ?>
                     <li>
                         <a class="link" href="<?= e(url('admin/izdelek.php?id=' . $p['id'])) ?>"><?= e($p['name']) ?></a>
-                        <span class="tag <?= (int) $p['stock'] === 0 ? 'tag-red' : 'tag-orange' ?>"><?= (int) $p['stock'] ?> kos.</span>
+                        <?php [$stockClass, $stockLabel] = stock_status($p['stock']); ?>
+                        <span class="status <?= $stockClass ?>"><?= e($stockLabel) ?></span>
                     </li>
                 <?php endforeach; ?>
             </ul>
@@ -62,16 +78,19 @@ require __DIR__ . '/../includes/header.php';
     <section class="card">
         <div class="section-head">
             <h2>Zadnja naročila</h2>
-            <a class="link" href="<?= e(url('admin/narocila.php')) ?>">Vsa →</a>
+            <a class="link small" href="<?= e(url('admin/narocila.php')) ?>">Vsa naročila</a>
         </div>
         <?php if (!$recent): ?>
-            <p class="muted">Ni še naročil.</p>
+            <p class="muted">Ni še naročil</p>
         <?php else: ?>
             <ul class="simple-list">
                 <?php foreach ($recent as $o): ?>
                     <li>
-                        <span>#<?= (int) $o['id'] ?> · <?= e($o['username']) ?> <span class="muted small">(<?= e($o['status']) ?>)</span></span>
-                        <strong><?= price($o['total']) ?></strong>
+                        <span><span class="mono">#<?= (int) $o['id'] ?></span> · <?= e($o['username']) ?></span>
+                        <span class="order-line-end">
+                            <span class="status <?= ORDER_STATUS_CLASS[$o['status']] ?? '' ?>"><?= e($o['status']) ?></span>
+                            <span class="mono"><?= price($o['total']) ?></span>
+                        </span>
                     </li>
                 <?php endforeach; ?>
             </ul>

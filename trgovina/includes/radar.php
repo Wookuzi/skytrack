@@ -62,7 +62,7 @@ $planePath = 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3
         </svg>
     </div>
     <figcaption>
-        Ponazoritev prometa okoli Ljubljane, kot ga prikaže
-        <a href="<?= e(url('izdelki.php?q=ADS-B')) ?>">sprejemnik ADS-B</a> iz naše ponudbe
+        Ponazoritev prometa okoli Ljubljane. Prave podatke v živo prikaže
+        <a href="<?= e(url('letala.php')) ?>">radar</a> nad satelitsko sliko
     </figcaption>
 </figure>
